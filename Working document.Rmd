@@ -480,8 +480,11 @@ nyc_rat_allmap =
 nyc_rat_allmap
 ```
 
+
 ### PLUTO housing data by community district (Kayla_PLUTO(Data)_cleaning)
-```{r}
+```{r message=FALSE, warning=FALSE, import_PLUTO_lots}
+
+#step 1: from pluto_district_24v4, retrieved from NYC Open data
 pluto_lots =
   read_csv(
     "data/pluto_24v4.csv",
@@ -499,7 +502,38 @@ pluto_lots =
 
 pluto_lots |>
   summarize(n_lots = n(), n_unique_bbl = n_distinct(bbl))
+
+#step 2:Found out the proportion of residents living within units 1-9
+district_codes = c(101:112, 201:212, 301:318, 401:414, 501:503)
+
+pluto_housing =
+  pluto_lots |>
+  filter(
+    community_district %in% district_codes,
+    numbldgs == 1,
+    unitsres > 0
+  ) |>
+  mutate(
+    small_units = case_when(
+      unitsres <= 9 ~ unitsres,
+      TRUE ~ 0L
+    )
+  ) |>
+  group_by(community_district) |>
+  summarize(
+    single_building_units = sum(unitsres),
+    small_building_units = sum(small_units)
+  ) |>
+  mutate(small_unit_share = small_building_units / single_building_units)
+
+pluto_housing |>
+  filter(community_district == 109)
 ```
+In Western Harlem 109 District, among those who have certain categorized single residential blocks, 9.16% of residential units are within Building 1-9.
+  
+  ***Note: I used single area, because only `unitsres` tell me how many households are in each building. ***
+  
+  
 
 ### Old 311 data code
 ```{r eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
