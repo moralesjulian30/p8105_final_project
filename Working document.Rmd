@@ -533,7 +533,15 @@ In Western Harlem 109 District, among those who have certain categorized single 
   
   ***Note: I used single area, because only `unitsres` tell me how many households are in each building. ***
   
-  
+```{r}
+rat_sightings |>
+  filter(community_district == 109, month == as.Date("2024-11-01")) |>
+  count(community_district, month, name = "rat_reports") |>
+  left_join(pluto_housing, by = "community_district")
+```
+
+
+### Prepare Pluto_zip_map
 
 ### Old 311 data code
 ```{r eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
