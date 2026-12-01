@@ -1,7 +1,7 @@
 ---
 title: "Work Document"
-author: "Julian Morales, Andrea Vasquez"
-date: "2026-11-22"
+author: "Julian Morales, Andrea Vasquez, Yueran Pan"
+date: "2026-11-22/2026-12-1"
 output: html_document
 ---
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
@@ -480,6 +480,26 @@ nyc_rat_allmap =
 nyc_rat_allmap
 ```
 
+### PLUTO housing data by community district (Kayla_PLUTO(Data)_cleaning)
+```{r}
+pluto_lots =
+  read_csv(
+    "data/pluto_24v4.csv",
+    col_types = cols(
+      bbl = col_character(),
+      zipcode = col_character(),
+      cd = col_integer(),
+      unitsres = col_integer(),
+      numbldgs = col_integer()
+    )
+  ) |>
+  select(bbl, borough, cd, zipcode, unitsres, numbldgs) |>
+  rename(community_district = cd) |>
+  mutate(bbl = str_replace(bbl, "[.]0+$", ""))
+
+pluto_lots |>
+  summarize(n_lots = n(), n_unique_bbl = n_distinct(bbl))
+```
 
 ### Old 311 data code
 ```{r eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
