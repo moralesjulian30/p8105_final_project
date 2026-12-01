@@ -484,7 +484,7 @@ nyc_rat_allmap
 ### PLUTO housing data by community district (Kayla_PLUTO(Data)_cleaning)
 ```{r message=FALSE, warning=FALSE, import_PLUTO_lots}
 
-#step 1: from pluto_district_24v4, retrieved from NYC Open data
+# Step 1: Import tax-lot data from NYC PLUTO 24v4.
 pluto_lots =
   read_csv(
     "data/pluto_24v4.csv",
@@ -503,7 +503,7 @@ pluto_lots =
 pluto_lots |>
   summarize(n_lots = n(), n_unique_bbl = n_distinct(bbl))
 
-#step 2:Found out the proportion of residents living within units 1-9
+# Step 2: Calculate the share of residential units in 1–9-unit buildings among single-building lots.
 district_codes = c(101:112, 201:212, 301:318, 401:414, 501:503)
 
 pluto_housing =
@@ -529,9 +529,7 @@ pluto_housing =
 pluto_housing |>
   filter(community_district == 109)
 ```
-In Western Harlem 109 District, among those who have certain categorized single residential blocks, 9.16% of residential units are within Building 1-9.
-  
-  ***Note: I used single area, because only `unitsres` tell me how many households are in each building. ***
+
   
 ```{r}
 rat_sightings |>
@@ -539,6 +537,8 @@ rat_sightings |>
   count(community_district, month, name = "rat_reports") |>
   left_join(pluto_housing, by = "community_district")
 ```
+In Manhattan Community District 9 (West Harlem), 3,608 (9.16%) of the 39,397 single-building lots residential units were in 1-9 residential-units building. The calculation restricted valid sample to single-building lots because PLUTO records the total number of residential units on each tax lots. For lots with multiple buildings, the data do not show how those units are distributed across buildings.(Do y'all have better idea on how to merge/counts multiple buildings, especially those with some in 1-9 other not in 1-9/)?
+
 
 
 ### Prepare Pluto_zip_map
