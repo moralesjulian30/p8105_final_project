@@ -482,66 +482,208 @@ nyc_rat_allmap
 
 
 ### PLUTO housing data by community district (Kayla_PLUTO(Data)_cleaning)
-```{r message=FALSE, warning=FALSE, import_PLUTO_lots}
 
-# Step 1: Import tax-lot data from NYC PLUTO 24v4.
+
+#### Import the PLUTO tax lots
+
+We keep the uncompressed CSV locally in `data/`. On the first run, R downloads the official ZIP and extracts the CSV if it is missing. On later runs, R uses the existing file. [NYC Department of City Planning, archived PLUTO 24v4](https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/pluto/nyc_pluto_24v4_arc_csv.zip)
+
+```{r pluto_import_24v4, message=FALSE}
+pluto_path = "data/pluto_24v4.csv"
+
+if (!file.exists(pluto_path)) {
+  pluto_url = paste0(
+    "https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/",
+    "pluto/nyc_pluto_24v4_arc_csv.zip"
+  )
+  pluto_archive = tempfile(fileext = ".zip")
+  download.file(pluto_url, pluto_archive, mode = "wb")
+  unzip(pluto_archive, files = "pluto_24v4.csv", exdir = "data")
+}
+
 pluto_lots =
   read_csv(
-    "data/pluto_24v4.csv",
+    pluto_path,
     col_types = cols(
-      bbl = col_character(),
-      zipcode = col_character(),
-      cd = col_integer(),
-      unitsres = col_integer(),
-      numbldgs = col_integer()
+      .default = col_skip(),
+      bbl = col_character(), borough = col_character(), cd = col_integer(),
+      zipcode = col_character(), unitsres = col_integer(), numbldgs = col_integer()
     )
   ) |>
-  select(bbl, borough, cd, zipcode, unitsres, numbldgs) |>
   rename(community_district = cd) |>
   mutate(bbl = str_replace(bbl, "[.]0+$", ""))
 
 pluto_lots |>
   summarize(n_lots = n(), n_unique_bbl = n_distinct(bbl))
+```
 
-# Step 2: Calculate the share of residential units in 1–9-unit buildings among single-building lots.
-district_codes = c(101:112, 201:212, 301:318, 401:414, 501:503)
 
-pluto_housing =
-  pluto_lots |>
-  filter(
-    community_district %in% district_codes,
-    numbldgs == 1,
-    unitsres > 0
-  ) |>
+```{r message=FALSE, warning=FALSE, pluto_housing_measures}
+pluto_lots = pluto_lots |>
   mutate(
+    single_units = case_when(numbldgs == 1 ~ unitsres, TRUE ~ 0L),
     small_units = case_when(
-      unitsres <= 9 ~ unitsres,
+      numbldgs == 1 & unitsres >= 1 & unitsres <= 9 ~ unitsres,
       TRUE ~ 0L
     )
-  ) |>
+  )
+
+# Use the same definitions for community districts and modified ZIP areas.
+summarize_housing = function(grouped_lots) {
+  grouped_lots |>
+    summarize(
+      n_lots = n(),
+      buildings = sum(numbldgs, na.rm = TRUE),
+      lots_missing_buildings = sum(is.na(numbldgs)),
+      residential_units = sum(unitsres, na.rm = TRUE),
+      lots_missing_units = sum(is.na(unitsres)),
+      single_building_units = sum(single_units, na.rm = TRUE),
+      small_building_units = sum(small_units, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    mutate(
+      small_unit_share = case_when(
+        single_building_units > 0 ~ small_building_units / single_building_units
+      ),
+      unit_coverage = case_when(
+        residential_units > 0 ~ single_building_units / residential_units
+      )
+    )
+}
+
+district_codes = c(101:112, 201:212, 301:318, 401:414, 501:503)
+
+pluto_housing = pluto_lots |>
+  filter(community_district %in% district_codes) |>
   group_by(community_district) |>
-  summarize(
-    single_building_units = sum(unitsres),
-    small_building_units = sum(small_units)
-  ) |>
-  mutate(small_unit_share = small_building_units / single_building_units)
-
-pluto_housing |>
-  filter(community_district == 109)
+  summarize_housing()
 ```
 
-  
-```{r}
-rat_sightings |>
-  filter(community_district == 109, month == as.Date("2024-11-01")) |>
-  count(community_district, month, name = "rat_reports") |>
-  left_join(pluto_housing, by = "community_district")
-```
 In Manhattan Community District 9 (West Harlem), 3,608 (9.16%) of the 39,397 single-building lots residential units were in 1-9 residential-units building. The calculation restricted valid sample to single-building lots because PLUTO records the total number of residential units on each tax lots. For lots with multiple buildings, the data do not show how those units are distributed across buildings.(Do y'all have better idea on how to merge/counts multiple buildings, especially those with some in 1-9 other not in 1-9/)?
 
 
+#### Export one row per community district per month
 
-### Prepare Pluto_zip_map
+We count unique 311 requests classified as “Rat Sighting” using the team's deduplicated data. A request must have a standard community district to appear in this table. Starting with all 59 districts and all observed study months lets us keep months with zero reports. The rate uses all recorded buildings in the district as its denominator.
+
+```{r pluto_export_district_month}
+study_months = nyc_rodent |>
+  filter(month >= as.Date("2018-01-01"), month < as.Date("2026-11-01")) |>
+  distinct(month) |>
+  arrange(month)
+
+study_sightings = rat_sightings |>
+  filter(month %in% study_months$month)
+
+district_counts = study_sightings |>
+  filter(community_district %in% district_codes) |>
+  count(community_district, month, name = "rat_reports")
+
+district_month = expand_grid(
+  community_district = district_codes, month = study_months$month
+) |>
+  left_join(district_counts, by = c("community_district", "month")) |>
+  mutate(rat_reports = case_when(is.na(rat_reports) ~ 0L, TRUE ~ rat_reports)) |>
+  left_join(pluto_housing, by = "community_district") |>
+  mutate(reports_per_1000_buildings = case_when(
+    buildings > 0 ~ 1000 * rat_reports / buildings
+  ))
+
+write_csv(district_month, "data/rat_reports_pluto_district_month.csv")
+
+district_month |>
+  filter(community_district == 109, month == as.Date("2024-11-01")) |>
+  select(rat_reports, buildings, small_building_units, single_building_units,
+         small_unit_share, reports_per_1000_buildings)
+```
+
+In November 2024, Manhattan Community District 9 recorded 47 rat-sighting reports. Its 2,614 recorded buildings give an area-wide reporting rate of 18.0 per 1,000 buildings that month. Among the 39,397 residential units on single-building lots, 3,608 (9.16%) were in buildings with 1–9 residential units.
+
+#### Import incident ZIPs and the map geography
+
+The team's saved 311 extract has request IDs but omits the incident ZIP. We query the same two NYC311 datasets for two fields, `unique_key` and `incident_zip`, then attach ZIPs to our existing reports by ID. An annual lookup covers the requests for that year. The join below keeps the original study window even when the live API has newer requests. [NYC311 through 2019](https://data.cityofnewyork.us/d/76ig-c548) · [NYC311 from 2020](https://data.cityofnewyork.us/d/erm2-nwe9)
+
+```{r pluto_import_zip_lookup, message=FALSE}
+get_incident_zip = function(year) {
+  dataset = if (year < 2020) "76ig-c548" else "erm2-nwe9"
+
+  response = httr::GET(
+    paste0("https://data.cityofnewyork.us/resource/", dataset, ".csv"),
+    query = list(
+      "$select" = "unique_key, incident_zip",
+      "$where" = paste0(
+        "complaint_type = 'Rodent' AND descriptor = 'Rat Sighting'",
+        " AND created_date >= '", year, "-01-01T00:00:00'",
+        " AND created_date < '", year + 1, "-01-01T00:00:00'"
+      ),
+      "$order" = "unique_key", "$limit" = "100000"
+    )
+  )
+  httr::stop_for_status(response)
+  year_lookup = httr::content(response, "text", encoding = "UTF-8") |>
+    read_csv(col_types = cols(.default = col_character()))
+  stopifnot(nrow(year_lookup) < 100000)
+  year_lookup
+}
+
+zip_lookup = map(2018:2026, get_incident_zip) |>
+  bind_rows() |>
+  rename(zipcode = incident_zip)
+
+crosswalk_url = paste0(
+  "https://raw.githubusercontent.com/nychealth/coronavirus-data/master/",
+  "Geography-resources/ZCTA-to-MODZCTA.csv"
+)
+zip_crosswalk = read_csv(crosswalk_url, col_types = cols(.default = col_character())) |>
+  rename(zipcode = ZCTA, modzcta = MODZCTA) |>
+  filter(modzcta != "99999")
+
+# Each join must give at most one match per key.
+stopifnot(!anyDuplicated(zip_lookup$unique_key), !anyDuplicated(zip_crosswalk$zipcode))
+```
+
+
+#### Export one row per modified ZIP area per month
+
+We use NYC Health's crosswalk for both the incident ZIP on each report and the ZIP on each PLUTO lot. We then aggregate each source to the same map areas before joining them. This also lets us include a sighting with a known map area even when its community district is missing. For a map, join one month's rows to the polygon layer by the character field `modzcta`. [NYC Health ZIP crosswalk](https://github.com/nychealth/coronavirus-data/blob/master/Geography-resources/ZCTA-to-MODZCTA.csv) · [Map boundaries](https://data.cityofnewyork.us/d/pri4-ifjk)
+
+```{r pluto_export_map_month}
+map_housing = pluto_lots |>
+  inner_join(zip_crosswalk, by = "zipcode") |>
+  group_by(modzcta) |>
+  summarize_housing()
+
+reports_with_zip = study_sightings |>
+  select(unique_key, month) |>
+  left_join(zip_lookup, by = "unique_key") |>
+  left_join(zip_crosswalk, by = "zipcode")
+
+map_counts = reports_with_zip |>
+  filter(!is.na(modzcta)) |>
+  count(modzcta, month, name = "rat_reports")
+
+map_month = expand_grid(
+  modzcta = sort(unique(zip_crosswalk$modzcta)), month = study_months$month
+) |>
+  left_join(map_counts, by = c("modzcta", "month")) |>
+  mutate(rat_reports = case_when(is.na(rat_reports) ~ 0L, TRUE ~ rat_reports)) |>
+  left_join(map_housing, by = "modzcta") |>
+  mutate(reports_per_1000_buildings = case_when(
+    buildings > 0 ~ 1000 * rat_reports / buildings
+  ))
+
+write_csv(map_month, "data/rat_reports_pluto_modzcta_month.csv")
+
+tibble(
+  output = c("Community district", "Modified ZIP area"),
+  rows = c(nrow(district_month), nrow(map_month)),
+  reports_included = c(sum(district_month$rat_reports), sum(map_month$rat_reports)),
+  reports_in_study_window = nrow(study_sightings)
+)
+```
+
+
+
 
 ### Old 311 data code
 ```{r eval=FALSE, message=FALSE, warning=FALSE, include=FALSE}
