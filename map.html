@@ -361,20 +361,24 @@ div.tocify {
 </div>
 
 
-<pre class="r"><code>library(tidyverse)</code></pre>
-<div id="overview" class="section level2">
-<h2>Overview</h2>
-<p>This page maps 311 rat sightings across New York City before and
-after the trash bin rules took effect.</p>
-</div>
-<div id="rat-sightings-by-neighborhood" class="section level2">
-<h2>Rat sightings by neighborhood</h2>
-<p><em>Map coming soon.</em></p>
-</div>
-<div id="before-and-after-the-bin-rules" class="section level2">
-<h2>Before and after the bin rules</h2>
-<p><em>Map coming soon.</em></p>
-</div>
+<pre class="r"><code>library(tidyverse)
+library(sf)
+library(mapview)
+library(leafsync)
+
+knitr::opts_chunk$set(
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 10,
+  fig.height = 6,
+  out.width = &quot;100%&quot;
+)
+
+# Free background tiles and embed the map data in the page so the website works without extra files.
+mapviewOptions(
+  basemaps = c(&quot;Esri.WorldGrayCanvas&quot;, &quot;OpenStreetMap&quot;),
+  fgb = FALSE
+)</code></pre>
 
 
 
