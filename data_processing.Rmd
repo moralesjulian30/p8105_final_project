@@ -85,11 +85,9 @@ if (!file.exists("data/rodent_311.csv")) {
 ### Data cleaning
 
 
-311 writes community districts like "09 MANHATTAN", while PLUTO uses codes like 109. We convert them to PLUTO's format so the two datasets can be joined. We also drop the current month, which is incomplete.
+311 writes community districts like "09 MANHATTAN", while PLUTO uses codes like 109. We convert them to PLUTO's format so the two datasets can be joined. We also drop November 2026, which was only partly downloaded.
 
 ```{r clean_data, message = FALSE, warning=FALSE}
-last_full_month = lubridate::floor_date(Sys.Date(), "month")
-
 nyc_rodent =
   read_csv("data/rodent_311.csv", col_types = cols(.default = "c")) |>
   janitor::clean_names() |>
@@ -117,7 +115,7 @@ nyc_rodent =
     latitude = as.numeric(latitude),
     longitude = as.numeric(longitude)
   ) |>
-  filter(month < last_full_month) |>
+  filter(month < as.Date("2026-11-01")) |>
   select(
     unique_key, created_date, year, month, descriptor,
     borough, community_board, community_district, location_type, latitude, longitude
