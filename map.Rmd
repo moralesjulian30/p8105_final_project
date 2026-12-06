@@ -161,12 +161,48 @@ exposure_map_data =
 mapview(
   exposure_map_data,
   zcol = "% units in 1-9 unit buildings",
-  layer.name = "% of units in<br>1-9 unit buildings",
+  layer.name = "% of units in 1-9 unit buildings",
+  homebutton = FALSE,
   label = paste0(
     "ZIP ", rat_map_data$zip_codes, ": ",
     round(rat_map_data$small_unit_pct, 1), "% small-building units"
   ),
   col.regions = viridisLite::viridis,
   alpha.regions = 0.7
+)
+```
+
+## How did rat sightings change after the rule?
+
+This map shows the percent change in rat sighting reports from the year before the November 2024 rule to the year after. Blue areas had fewer reports after the rule, and red areas had more. Gray areas have too few buildings or too few reports to give a reliable percentage. If the rule worked, the areas with many small buildings in the first map should look bluer here.
+
+```{r map_change}
+change_map_data =
+  rat_map_data |>
+  select(
+    `ZIP codes` = zip_codes,
+    `Reports before` = reports_before,
+    `Reports after` = reports_after,
+    `% change` = pct_change
+  ) |>
+  mutate(`% change` = round(`% change`, 1))
+
+# Center the colors at 0, so decreases are blue and increases are red.
+max_change = max(abs(change_map_data$`% change`), na.rm = TRUE)
+change_breaks = c(-100, seq(-50, 50, by = 10), 200)
+
+mapview(
+  change_map_data,
+  zcol = "% change",
+  layer.name = "% change in rat sightings",
+  homebutton = FALSE,
+  label = paste0(
+    "ZIP ", rat_map_data$zip_codes, ": ",
+    round(rat_map_data$pct_change, 1), "% change"
+  ),
+  col.regions = colorRampPalette(c("#2166ac", "white", "#b2182b")),
+  at = change_breaks,
+  alpha.regions = 0.7,
+  na.color = "lightgray"
 )
 ```
