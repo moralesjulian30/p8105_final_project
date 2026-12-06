@@ -474,6 +474,35 @@ handful of reports would give them extreme rates. We decide to leave
 those areas gray. We also skip the percent change for areas with fewer
 than 20 reports in the “before” year, where a change of a few reports
 would look like a huge swing.</p>
+<pre class="r"><code>min_buildings = 100
+min_reports_before = 20
+
+rat_map_data =
+  modzcta_shapes |&gt;
+  left_join(zip_housing, by = &quot;modzcta&quot;) |&gt;
+  left_join(rat_periods, by = &quot;modzcta&quot;) |&gt;
+  mutate(
+    enough_buildings = buildings &gt;= min_buildings,
+    rate_before = case_when(
+      enough_buildings ~ 1000 * reports_before / buildings
+    ),
+    rate_after = case_when(
+      enough_buildings ~ 1000 * reports_after / buildings
+    ),
+    pct_change = case_when(
+      enough_buildings &amp; reports_before &gt;= min_reports_before ~
+        100 * (reports_after - reports_before) / reports_before
+    ),
+    small_unit_pct = 100 * small_unit_share
+  )
+
+citywide =
+  rat_map_data |&gt;
+  st_drop_geometry() |&gt;
+  summarize(
+    before = sum(reports_before, na.rm = TRUE),
+    after = sum(reports_after, na.rm = TRUE)
+  )</code></pre>
 </div>
 
 
