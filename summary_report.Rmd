@@ -25,8 +25,23 @@ declined more in neighborhoods where the residential rule applied to
 more housing.
 
 ## Initial Questions
+Questions we aimed to get answered with our analysis included:
 
+1. What were rat complaints, sightings, and population rates like before NYC's bin
+   regulations?
+   
+2. What are rat complaint, sighting, and population rates like now after all of
+   NYC's bin regulations went into effect?
+
+3. Did rat complaints decrease after all of NYC's bin regulations went into effect? 
+4. What areas of New York saw the most significant changes in rat rates?
+
+5. 
+
+6. 
 ## Analysis
+
+
 
 ## Discussion
 
