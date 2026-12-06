@@ -598,7 +598,7 @@ district_month |>
 ```
 
 In November 2024, Manhattan Community District 9 recorded 47 rat-sighting reports. Its 2,614 recorded buildings give an area-wide reporting rate of 18.0 per 1,000 buildings that month. Among the 39,397 residential units on single-building lots, 3,608 (9.16%) were in buildings with 1–9 residential units.
-
+*vacant units lot (elaborate more)
 #### Import incident ZIPs and the map geography
 
 The team's saved 311 extract has request IDs but omits the incident ZIP. We query the same two NYC311 datasets for two fields, `unique_key` and `incident_zip`, then attach ZIPs to our existing reports by ID. An annual lookup covers the requests for that year. The join below keeps the original study window even when the live API has newer requests. [NYC311 through 2019](https://data.cityofnewyork.us/d/76ig-c548) · [NYC311 from 2020](https://data.cityofnewyork.us/d/erm2-nwe9)
