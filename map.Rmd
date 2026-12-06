@@ -56,3 +56,6 @@ zip_housing =
   distinct(modzcta, buildings, residential_units, small_unit_share)
 ```
 
+### Map boundaries
+
+The ZIP area outlines come from [NYC Health's GitHub repository](https://github.com/nychealth/coronavirus-data/tree/master/Geography-resources), the same source as the ZIP crosswalk used on the Data page. The file is downloaded once and saved in `data/`.
