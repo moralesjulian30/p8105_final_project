@@ -32,3 +32,27 @@ mapviewOptions(
 These maps show where New Yorkers reported rats to 311, and whether reports changed after the final bin rule took effect on **November 12, 2024**. That rule required trash from buildings with 1-9 residential units to go in lidded bins. If the rule worked, we would expect reports to fall most in neighborhoods with many small buildings.
 
 We map NYC's 177 modified ZIP code areas, the geography NYC Health uses to report neighborhood data. The rat reports and building counts come from the files built on the [Data](data_processing.html) page. Hover over an area to see its value, or click it for details.
+
+## Load the data
+
+### Rat reports and housing by ZIP area
+
+The Data page saved one row per ZIP area per month, with the number of 311 rat sightings and PLUTO building counts.
+
+```{r load_rat_data}
+rat_zip_month =
+  read_csv(
+    "data/rat_reports_pluto_modzcta_month.csv",
+    col_types = cols(
+      modzcta = col_character(),
+      month = col_date(),
+      .default = col_double()
+    )
+  )
+
+# Housing measures are the same in every month, so keep one row per area.
+zip_housing =
+  rat_zip_month |>
+  distinct(modzcta, buildings, residential_units, small_unit_share)
+```
+
