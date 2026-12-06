@@ -143,3 +143,30 @@ citywide =
 ```
 
 Citywide, rat sighting reports went from `r scales::comma(citywide$before)` in the year before the rule to `r scales::comma(citywide$after)` in the year after, a change of `r round(100 * (citywide$after - citywide$before) / citywide$before, 1)`%.
+
+## Where does the residential rule apply most?
+
+This map shows how much of each area's housing is in small buildings (1-9 apartments), the buildings covered by the November 2024 bin rule. The higher the percentage, the more of the area's homes had to switch to bins. In Staten Island and eastern Queens, most homes are in small buildings. In Manhattan, most people live in large apartment buildings, so the rule covered few homes there.
+
+```{r map_exposure}
+exposure_map_data =
+  rat_map_data |>
+  select(
+    `ZIP codes` = zip_codes,
+    `Buildings` = buildings,
+    `% units in 1-9 unit buildings` = small_unit_pct
+  ) |>
+  mutate(`% units in 1-9 unit buildings` = round(`% units in 1-9 unit buildings`, 1))
+
+mapview(
+  exposure_map_data,
+  zcol = "% units in 1-9 unit buildings",
+  layer.name = "% of units in<br>1-9 unit buildings",
+  label = paste0(
+    "ZIP ", rat_map_data$zip_codes, ": ",
+    round(rat_map_data$small_unit_pct, 1), "% small-building units"
+  ),
+  col.regions = viridisLite::viridis,
+  alpha.regions = 0.7
+)
+```
