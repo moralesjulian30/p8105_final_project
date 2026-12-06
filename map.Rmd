@@ -1,0 +1,23 @@
+---
+title: "Map"
+output: 
+  html_document: 
+    toc: true
+    toc_float: true
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+```
+
+## Overview
+
+This page maps 311 rat sightings across New York City before and after the trash bin rules took effect.
+
+## Rat sightings by neighborhood
+
+*Map coming soon.*
+
+## Before and after the bin rules
+
+*Map coming soon.*
