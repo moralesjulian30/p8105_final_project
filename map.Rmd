@@ -82,3 +82,28 @@ modzcta_shapes =
   select(modzcta, zip_codes)
 ```
 
+## Compare the year before and the year after
+
+- **Before:** November 2023 to October 2024
+- **After:** December 2024 to November 2025
+
+November 2024, the month the rule took effect, is left out. Each window covers the same 12 calendar months, so seasonal swings in rat activity cancel out.
+
+```{r compare_periods}
+rat_periods =
+  rat_zip_month |>
+  mutate(
+    period = case_when(
+      month >= as.Date("2023-11-01") & month <= as.Date("2024-10-01") ~ "before",
+      month >= as.Date("2024-12-01") & month <= as.Date("2025-11-01") ~ "after"
+    )
+  ) |>
+  filter(!is.na(period)) |>
+  group_by(modzcta, period) |>
+  summarize(rat_reports = sum(rat_reports), .groups = "drop") |>
+  pivot_wider(
+    names_from = period,
+    values_from = rat_reports,
+    names_prefix = "reports_"
+  )
+```
