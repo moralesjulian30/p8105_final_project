@@ -47,7 +47,7 @@ Case reopened
 
 ## Open the Case Files
 
-- **[The Rat Files](analysis.html):** our investigation, told as four exhibits, starting by establishing the city's basleine (*Rat Season*: rats take the winter off).
+- **[The Rat Files](analysis.html):** our investigation, told as four exhibits, starting by establishing the city's baseline (*Rat Season*: rats take the winter off).
     - *Exhibit A, From Bags to Bins:* what happened to sightings as each rule kicked in.
     - *Exhibit B, Where the Rats Get Reported:* restaurants, homes, and everything in between.
     - *Exhibit C, Where the Bins Mattered Most:* did sightings fall more where more homes had to switch to bins?
