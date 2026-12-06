@@ -59,3 +59,26 @@ zip_housing =
 ### Map boundaries
 
 The ZIP area outlines come from [NYC Health's GitHub repository](https://github.com/nychealth/coronavirus-data/tree/master/Geography-resources), the same source as the ZIP crosswalk used on the Data page. The file is downloaded once and saved in `data/`.
+
+```{r load_boundaries}
+modzcta_path = "data/modzcta_boundaries.geojson"
+
+if (!file.exists(modzcta_path)) {
+  download.file(
+    paste0(
+      "https://raw.githubusercontent.com/nychealth/coronavirus-data/master/",
+      "Geography-resources/MODZCTA_2010_WGS1984.geo.json"
+    ),
+    modzcta_path,
+    mode = "wb"
+  )
+}
+
+modzcta_shapes =
+  st_read(modzcta_path, quiet = TRUE) |>
+  rename(modzcta = MODZCTA, zip_codes = label) |>
+  mutate(modzcta = as.character(modzcta)) |>
+  filter(modzcta != "99999") |>
+  select(modzcta, zip_codes)
+```
+

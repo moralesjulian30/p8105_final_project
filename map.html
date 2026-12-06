@@ -420,6 +420,25 @@ href="https://github.com/nychealth/coronavirus-data/tree/master/Geography-resour
 Health’s GitHub repository</a>, the same source as the ZIP crosswalk
 used on the Data page. The file is downloaded once and saved in
 <code>data/</code>.</p>
+<pre class="r"><code>modzcta_path = &quot;data/modzcta_boundaries.geojson&quot;
+
+if (!file.exists(modzcta_path)) {
+  download.file(
+    paste0(
+      &quot;https://raw.githubusercontent.com/nychealth/coronavirus-data/master/&quot;,
+      &quot;Geography-resources/MODZCTA_2010_WGS1984.geo.json&quot;
+    ),
+    modzcta_path,
+    mode = &quot;wb&quot;
+  )
+}
+
+modzcta_shapes =
+  st_read(modzcta_path, quiet = TRUE) |&gt;
+  rename(modzcta = MODZCTA, zip_codes = label) |&gt;
+  mutate(modzcta = as.character(modzcta)) |&gt;
+  filter(modzcta != &quot;99999&quot;) |&gt;
+  select(modzcta, zip_codes)</code></pre>
 </div>
 </div>
 
