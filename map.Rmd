@@ -107,3 +107,5 @@ rat_periods =
     names_prefix = "reports_"
   )
 ```
+
+To compare areas of different sizes, we divide reports by the number of buildings (reports per 1,000 buildings). A few areas, such as Battery Park City and Roosevelt Island, have fewer than 100 buildings, so a handful of reports would give them extreme rates. We decide to leave those areas gray. We also skip the percent change for areas with fewer than 20 reports in the "before" year, where a change of a few reports would look like a huge swing.
