@@ -1,5 +1,5 @@
 ---
-title: "Map"
+title: "Crime Scene Map"
 output:
   html_document:
     toc: true
@@ -31,13 +31,13 @@ mapviewOptions(
 
 These maps show where New Yorkers reported rats to 311, and whether reports changed after the final bin rule took effect on **November 12, 2024**. That rule required trash from buildings with 1-9 residential units to go in lidded bins. If the rule worked, we would expect reports to fall most in neighborhoods with many small buildings.
 
-We map NYC's 177 modified ZIP code areas, the geography NYC Health uses to report neighborhood data. The rat reports and building counts come from the files built on the [Data](data_processing.html) page. Hover over an area to see its value, or click it for details.
+We map NYC's 177 modified ZIP code areas, the geography NYC Health uses to report neighborhood data. The rat reports and building counts come from the files built on the [Evidence Log](data_processing.html) page. Hover over an area to see its value, or click it for details.
 
 ## Load the data
 
 ### Rat reports and housing by ZIP area
 
-The Data page saved one row per ZIP area per month, with the number of 311 rat sightings and PLUTO building counts.
+The Evidence Log saved one row per ZIP area per month, with the number of 311 rat sightings and PLUTO building counts.
 
 ```{r load_rat_data}
 rat_zip_month =
@@ -58,7 +58,7 @@ zip_housing =
 
 ### Map boundaries
 
-The ZIP area outlines come from [NYC Health's GitHub repository](https://github.com/nychealth/coronavirus-data/tree/master/Geography-resources), the same source as the ZIP crosswalk used on the Data page. The file is downloaded once and saved in `data/`.
+The ZIP area outlines come from [NYC Health's GitHub repository](https://github.com/nychealth/coronavirus-data/tree/master/Geography-resources), the same source as the ZIP crosswalk used on the Evidence Log. The file is downloaded once and saved in `data/`.
 
 ```{r load_boundaries}
 modzcta_path = "data/modzcta_boundaries.geojson"
@@ -194,7 +194,6 @@ change_map_data =
   )
 
 # Center the colors at 0, so decreases are blue and increases are red.
-max_change = max(abs(change_map_data$`% change`), na.rm = TRUE)
 change_breaks = c(-100, seq(-50, 50, by = 10), 200)
 
 mapview(
@@ -212,3 +211,37 @@ mapview(
   na.color = "lightgray"
 )
 ```
+
+## What the maps show
+
+ZIP codes starting with 100–102 are in Manhattan, 103 in Staten Island, 104 in the Bronx, 112 in Brooklyn, and the rest in Queens. Adding up each borough's areas shows how much sightings changed in each borough, along with its typical share of small-building housing.
+
+```{r borough_change}
+rat_map_data |>
+  st_drop_geometry() |>
+  mutate(
+    zip_number = as.numeric(modzcta),
+    borough = case_when(
+      zip_number < 10300 ~ "Manhattan",
+      zip_number < 10400 ~ "Staten Island",
+      zip_number < 10500 ~ "Bronx",
+      zip_number >= 11200 & zip_number < 11300 ~ "Brooklyn",
+      TRUE ~ "Queens"
+    )
+  ) |>
+  group_by(borough) |>
+  summarize(
+    `ZIP areas` = n(),
+    `Median % units in 1-9 unit buildings` = round(median(small_unit_pct, na.rm = TRUE), 1),
+    `Reports before` = sum(reports_before, na.rm = TRUE),
+    `Reports after` = sum(reports_after, na.rm = TRUE),
+    `Areas with more reports` = sum(pct_change > 0, na.rm = TRUE)
+  ) |>
+  mutate(`% change` = round(100 * (`Reports after` - `Reports before`) / `Reports before`, 1)) |>
+  arrange(`% change`) |>
+  knitr::kable()
+```
+
+::: {.finding}
+Rat sightings fell in most of the city, but the pattern doesn't line up neatly with the rule. Queens and Brooklyn, where many homes are in small buildings, had the biggest drops. But Staten Island, where nearly all homes are in small buildings, changed little, and 4 of its areas went up. Manhattan, where the rule covered few homes, also changed little, and about a third of its areas went up. Areas with more small-building housing did not consistently see bigger drops.
+:::
