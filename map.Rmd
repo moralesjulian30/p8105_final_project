@@ -1,0 +1,172 @@
+---
+title: "Map"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(sf)
+library(mapview)
+library(leafsync)
+
+knitr::opts_chunk$set(
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 10,
+  fig.height = 6,
+  out.width = "100%"
+)
+
+# Free background tiles and embed the map data in the page so the website works without extra files.
+mapviewOptions(
+  basemaps = c("Esri.WorldGrayCanvas", "OpenStreetMap"),
+  fgb = FALSE
+)
+```
+
+## Overview
+
+These maps show where New Yorkers reported rats to 311, and whether reports changed after the final bin rule took effect on **November 12, 2024**. That rule required trash from buildings with 1-9 residential units to go in lidded bins. If the rule worked, we would expect reports to fall most in neighborhoods with many small buildings.
+
+We map NYC's 177 modified ZIP code areas, the geography NYC Health uses to report neighborhood data. The rat reports and building counts come from the files built on the [Data](data_processing.html) page. Hover over an area to see its value, or click it for details.
+
+## Load the data
+
+### Rat reports and housing by ZIP area
+
+The Data page saved one row per ZIP area per month, with the number of 311 rat sightings and PLUTO building counts.
+
+```{r load_rat_data}
+rat_zip_month =
+  read_csv(
+    "data/rat_reports_pluto_modzcta_month.csv",
+    col_types = cols(
+      modzcta = col_character(),
+      month = col_date(),
+      .default = col_double()
+    )
+  )
+
+# Housing measures are the same in every month, so keep one row per area.
+zip_housing =
+  rat_zip_month |>
+  distinct(modzcta, buildings, residential_units, small_unit_share)
+```
+
+### Map boundaries
+
+The ZIP area outlines come from [NYC Health's GitHub repository](https://github.com/nychealth/coronavirus-data/tree/master/Geography-resources), the same source as the ZIP crosswalk used on the Data page. The file is downloaded once and saved in `data/`.
+
+```{r load_boundaries}
+modzcta_path = "data/modzcta_boundaries.geojson"
+
+if (!file.exists(modzcta_path)) {
+  download.file(
+    paste0(
+      "https://raw.githubusercontent.com/nychealth/coronavirus-data/master/",
+      "Geography-resources/MODZCTA_2010_WGS1984.geo.json"
+    ),
+    modzcta_path,
+    mode = "wb"
+  )
+}
+
+modzcta_shapes =
+  st_read(modzcta_path, quiet = TRUE) |>
+  rename(modzcta = MODZCTA, zip_codes = label) |>
+  mutate(modzcta = as.character(modzcta)) |>
+  filter(modzcta != "99999") |>
+  select(modzcta, zip_codes)
+```
+
+## Compare the year before and the year after
+
+- **Before:** November 2023 to October 2024
+- **After:** December 2024 to November 2025
+
+November 2024, the month the rule took effect, is left out. Each window covers the same 12 calendar months, so seasonal swings in rat activity cancel out.
+
+```{r compare_periods}
+rat_periods =
+  rat_zip_month |>
+  mutate(
+    period = case_when(
+      month >= as.Date("2023-11-01") & month <= as.Date("2024-10-01") ~ "before",
+      month >= as.Date("2024-12-01") & month <= as.Date("2025-11-01") ~ "after"
+    )
+  ) |>
+  filter(!is.na(period)) |>
+  group_by(modzcta, period) |>
+  summarize(rat_reports = sum(rat_reports), .groups = "drop") |>
+  pivot_wider(
+    names_from = period,
+    values_from = rat_reports,
+    names_prefix = "reports_"
+  )
+```
+
+To compare areas of different sizes, we divide reports by the number of buildings (reports per 1,000 buildings). A few areas, such as Battery Park City and Roosevelt Island, have fewer than 100 buildings, so a handful of reports would give them extreme rates. We decide to leave those areas gray. We also skip the percent change for areas with fewer than 20 reports in the "before" year, where a change of a few reports would look like a huge swing.
+
+```{r build_map_data}
+min_buildings = 100
+min_reports_before = 20
+
+rat_map_data =
+  modzcta_shapes |>
+  left_join(zip_housing, by = "modzcta") |>
+  left_join(rat_periods, by = "modzcta") |>
+  mutate(
+    enough_buildings = buildings >= min_buildings,
+    rate_before = case_when(
+      enough_buildings ~ 1000 * reports_before / buildings
+    ),
+    rate_after = case_when(
+      enough_buildings ~ 1000 * reports_after / buildings
+    ),
+    pct_change = case_when(
+      enough_buildings & reports_before >= min_reports_before ~
+        100 * (reports_after - reports_before) / reports_before
+    ),
+    small_unit_pct = 100 * small_unit_share
+  )
+
+citywide =
+  rat_map_data |>
+  st_drop_geometry() |>
+  summarize(
+    before = sum(reports_before, na.rm = TRUE),
+    after = sum(reports_after, na.rm = TRUE)
+  )
+```
+
+Citywide, rat sighting reports went from `r scales::comma(citywide$before)` in the year before the rule to `r scales::comma(citywide$after)` in the year after, a change of `r round(100 * (citywide$after - citywide$before) / citywide$before, 1)`%.
+
+## Where does the residential rule apply most?
+
+This map shows how much of each area's housing is in small buildings (1-9 apartments), the buildings covered by the November 2024 bin rule. The higher the percentage, the more of the area's homes had to switch to bins. In Staten Island and eastern Queens, most homes are in small buildings. In Manhattan, most people live in large apartment buildings, so the rule covered few homes there.
+
+```{r map_exposure}
+exposure_map_data =
+  rat_map_data |>
+  select(
+    `ZIP codes` = zip_codes,
+    `Buildings` = buildings,
+    `% units in 1-9 unit buildings` = small_unit_pct
+  ) |>
+  mutate(`% units in 1-9 unit buildings` = round(`% units in 1-9 unit buildings`, 1))
+
+mapview(
+  exposure_map_data,
+  zcol = "% units in 1-9 unit buildings",
+  layer.name = "% of units in<br>1-9 unit buildings",
+  label = paste0(
+    "ZIP ", rat_map_data$zip_codes, ": ",
+    round(rat_map_data$small_unit_pct, 1), "% small-building units"
+  ),
+  col.regions = viridisLite::viridis,
+  alpha.regions = 0.7
+)
+```

@@ -1,0 +1,38 @@
+---
+title: "Bin There, Done That? Evaluating Rat Activity After NYC’s Trash Bin
+Mandate"
+output:
+  html_document: 
+    toc: true
+    toc_float: true
+---
+
+<img src="images/Brown-rat-Escaping-bin.png" style="width:75%">
+
+## The Other New Yorkers
+
+In the city that never sleeps, neither do its rats. For centuries, rats have been as much a part of New York City's urban landscape as its crowded streets, bustling subway stations, and towering buildings. While New Yorkers have grown accustomed to sharing their city with these unwelcome residents, the persistent presence of rats remains a significant public health and sanitation concern. Among the many factors contributing to the city's longstanding rat problem, the abundance and accessibility of garbage have provided rats with ample opportunities to thrive. In an effort to reclaim its streets from these notorious residents, New York City has turned its attention to one of their most reliable food sources: its trash.
+
+New York established a phase based plan to implement a new trash collecting culture in the city. On August 2023, phase 1 of NYC's bin rules took effect requiring all food business to place all their trash in a 30–96 gallon container with a secure lid. A month later, phase 2 was put into effect mandating all non‑food chain businesses with 5+ NYC locations to use bins over bags. March 2024 marked phase 3 where now trash for ALL business in NYC must be in bins with secure lids. The final phase of NYC's bin rules took effect in November 2024 requiring all 1–9 unit buildings to maintain the secure bin requirement, finally making loose black bags on the curb banned.
+
+But has this bin regulating solution solved 
+
+## Map
+
+## Data Sources
+**NYC 311 Service Requests** (2010–2019 and 2020–present): NYC 311 is New York City’s official non‑emergency information and service line. This public service provides 24/7 access to over 2,000 city services and handles them as service requests, such as noise complaints, pothole reports, and pest/rodent control. NYC Open Data records 311 calls as complaint data and maintains a "Rodent" complaint type, with each complaint falling under one of the following descriptor classifications: *Condition Attracting Rodents*, *Mouse Sighting*, *Rat Sighting*, *Signs of Rodents*, and *Rodent Bite - PCS Only*.
+  
+**PLUTO**: share of residential units in 1–9 unit buildings in each
+  community district
+  
+**NYC Community District boundaries**: for mapping
+
+## Meet the Team
+- Yueran Pan (yp2743)
+- Zaixin Gao (zg2582)
+- Andrea Vasquez (adv2123)
+- Julian Morales (jem2315)
+
+## Screencast
+
+![](https://media1.tenor.com/m/f3qJ_VX8HMoAAAAd/rat-dancing-dancing-rat.gif)
