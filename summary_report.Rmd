@@ -8,25 +8,42 @@ output:
 
 ## Motivation
 
-To the world, New York City is the “Big Apple,” but many New Yorkers
-know it as the city of rats. A 2023 estimate put the population at as
-many as 3 million rats, roughly one for every three New Yorkers. Rats
-are also a public health concern: they spread leptospirosis, and NYC
-reported a record 24 human cases in 2023.
+To the world, New York City is the “Big Apple,” but many New Yorkers know it as the city of rats. A 2023 estimate put the population at as many as 3 million rats, roughly one for every three New Yorkers. Rats are also a public health concern: they spread leptospirosis, and NYC reported a record 24 human cases in 2023.
 
-To cut off rats’ food supply, the city began requiring trash to be
-placed in lidded bins instead of bags on the curb. The rules were phased
-in: food-related businesses in 2023, all businesses in March 2024, and
-buildings with 1–9 residential units in November 2024. But does it work?
+To cut off rats’ food supply, the city began requiring trash to be placed in lidded bins instead of bags on the curb. The rules were phased in: food-related businesses in 2023, all businesses in March 2024, and buildings with 1–9 residential units in November 2024. But does it work?
 
-This project will test whether 311 rat sightings, a proxy for rat
-activity, declined after the bin rules took effect, and whether they
-declined more in neighborhoods where the residential rule applied to
-more housing.
+This project will test whether 311 rat sightings, a proxy for rat activity, declined after the bin rules took effect, and whether they declined more in neighborhoods where the residential rule applied to more housing.
+
+We also drew on:
+
+- **NYC Department of Sanitation (DSNY) announcements and adopted rules**, which gave the dates each bin rule took effect ([DSNY containerization timeline](https://www.nyc.gov/site/dsny/news/24-024/nyc-department-sanitation-publishes-draft-rules-formalizing-model-timeline-first); [NYC Rules](https://rules.cityofnewyork.us)).
+- **Estimates of NYC's rat population.** A 2014 study by statistician Jonathan Auerbach used 311 rat sightings to estimate about 2 million rats, and a 2023 update using the same method estimated as many as 3 million ([M&M Pest Control](https://mandmpestcontrol.com/there-are-now-3-million-rats-in-new-york-city-study)). Both use the same data source as our project.
+- **The NYC Health Department's 2024 leptospirosis advisory**, which reported a record number of human cases and linked infections to exposure to rat urine, including from trash ([2024 Health Advisory #10](https://www.nyc.gov/assets/doh/downloads/pdf/han/advisory/2024/han-advisory-10.pdf)).
+- **P8105 course material**, including reading data from APIs, iteration, and interactive maps and plots.
 
 ## Initial Questions
+
+We started with two broad questions that evolved as we explored the data:
+
+1. **Original question:** Did 311 rat sightings decline after the trash bin rules took effect?
+    - **Evolved into:** Did they decline once we account for the strong seasonal pattern in rat sightings, and did they decline at the types of places each rule targeted?
+2. **Original question:** Did sightings decline more in neighborhoods where the November 2024 residential rule applied to more housing?
+    - **Evolved into:** Can we see this pattern on a map, by comparing each ZIP code area's share of small-building housing with its change in rat sightings?
+3. **New question:** Is the drop really about rats, or are New Yorkers reporting less to 311 in general? We added mouse sightings as a comparison, since mice mostly live indoors and should not be affected by rules about street trash.
+
+As we worked with the data, our questions and approach changed:
+
+- **Seasonality became a central issue.** Rat sightings rise every summer and fall every winter, so a simple before-and-after comparison could mistake a seasonal decline for an effect of the rules. We compared equal 12-month windows before and after the rule.
+- **We added location type.** 311 records where each rat was seen (for example, a restaurant or a 1–2 family house), so we asked whether sightings changed differently at the types of places each rule targeted.
+- **We changed our map geography.** We planned to use community districts, but we mapped NYC Health's 177 modified ZIP code areas instead, because 99% of rat sightings could be matched to one, compared with 96% for community districts.
+- **We focused on visual comparisons instead of a regression model.** Our proposal planned count models, but we decided to focused on telling the story through maps and plots, comparing equal 12-month windows before and after the rule.
+- **We dropped rodent inspection data,** which we had planned as a second outcome due to time constraints and small sample size. 
+
+
+## Data
 
 ## Analysis
 
 ## Discussion
 
+## Verdict

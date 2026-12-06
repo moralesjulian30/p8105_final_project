@@ -33,6 +33,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
@@ -63,6 +64,7 @@ if (window.hljs) {
 
 
 
+<link rel="stylesheet" href="styles.css" type="text/css" />
 
 
 
@@ -221,6 +223,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -316,7 +321,7 @@ div.tocify {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">Home</a>
+      <a class="navbar-brand" href="index.html">Bin There, Done That?</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
@@ -324,25 +329,22 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="index.html">Home</a>
+  <a href="index.html">Case Briefing</a>
 </li>
 <li>
-  <a href="summary_report.html">Summary Report</a>
+  <a href="analysis.html">The Rat Files</a>
 </li>
 <li>
-  <a href="data_processing.html">Data</a>
+  <a href="map.html">Crime Scene Map</a>
 </li>
 <li>
-  <a href="map.html">Map</a>
+  <a href="data_processing.html">Evidence Log</a>
 </li>
 <li>
-  <a href="mailto:&lt;you@youremail.com&gt;">
-    <span class="fa fa-envelope fa-lg"></span>
-     
-  </a>
+  <a href="summary_report.html">Case Report</a>
 </li>
 <li>
-  <a href="http://github.com/moralesjulian30/">
+  <a href="https://github.com/USERNAME/REPO-NAME">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -353,6 +355,14 @@ div.tocify {
 </div><!--/.navbar -->
 
 <div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
 
 
 
@@ -377,15 +387,88 @@ work?</p>
 activity, declined after the bin rules took effect, and whether they
 declined more in neighborhoods where the residential rule applied to
 more housing.</p>
+<p>We also drew on:</p>
+<ul>
+<li><strong>NYC Department of Sanitation (DSNY) announcements and
+adopted rules</strong>, which gave the dates each bin rule took effect
+(<a
+href="https://www.nyc.gov/site/dsny/news/24-024/nyc-department-sanitation-publishes-draft-rules-formalizing-model-timeline-first">DSNY
+containerization timeline</a>; <a
+href="https://rules.cityofnewyork.us">NYC Rules</a>).</li>
+<li><strong>Estimates of NYC’s rat population.</strong> A 2014 study by
+statistician Jonathan Auerbach used 311 rat sightings to estimate about
+2 million rats, and a 2023 update using the same method estimated as
+many as 3 million (<a
+href="https://mandmpestcontrol.com/there-are-now-3-million-rats-in-new-york-city-study">M&amp;M
+Pest Control</a>). Both use the same data source as our project.</li>
+<li><strong>The NYC Health Department’s 2024 leptospirosis
+advisory</strong>, which reported a record number of human cases and
+linked infections to exposure to rat urine, including from trash (<a
+href="https://www.nyc.gov/assets/doh/downloads/pdf/han/advisory/2024/han-advisory-10.pdf">2024
+Health Advisory #10</a>).</li>
+<li><strong>P8105 course material</strong>, including reading data from
+APIs, iteration, and interactive maps and plots.</li>
+</ul>
 </div>
 <div id="initial-questions" class="section level2">
 <h2>Initial Questions</h2>
+<p>We started with two broad questions that evolved as we explored the
+data:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Original question:</strong> Did 311 rat sightings decline
+after the trash bin rules took effect?
+<ul>
+<li><strong>Evolved into:</strong> Did they decline once we account for
+the strong seasonal pattern in rat sightings, and did they decline at
+the types of places each rule targeted?</li>
+</ul></li>
+<li><strong>Original question:</strong> Did sightings decline more in
+neighborhoods where the November 2024 residential rule applied to more
+housing?
+<ul>
+<li><strong>Evolved into:</strong> Can we see this pattern on a map, by
+comparing each ZIP code area’s share of small-building housing with its
+change in rat sightings?</li>
+</ul></li>
+<li><strong>New question:</strong> Is the drop really about rats, or are
+New Yorkers reporting less to 311 in general? We added mouse sightings
+as a comparison, since mice mostly live indoors and should not be
+affected by rules about street trash.</li>
+</ol>
+<p>As we worked with the data, our questions and approach changed:</p>
+<ul>
+<li><strong>Seasonality became a central issue.</strong> Rat sightings
+rise every summer and fall every winter, so a simple before-and-after
+comparison could mistake a seasonal decline for an effect of the rules.
+We compared equal 12-month windows before and after the rule.</li>
+<li><strong>We added location type.</strong> 311 records where each rat
+was seen (for example, a restaurant or a 1–2 family house), so we asked
+whether sightings changed differently at the types of places each rule
+targeted.</li>
+<li><strong>We changed our map geography.</strong> We planned to use
+community districts, but we mapped NYC Health’s 177 modified ZIP code
+areas instead, because 99% of rat sightings could be matched to one,
+compared with 96% for community districts.</li>
+<li><strong>We focused on visual comparisons instead of a regression
+model.</strong> Our proposal planned count models, but we decided to
+focused on telling the story through maps and plots, comparing equal
+12-month windows before and after the rule.</li>
+<li><strong>We dropped rodent inspection data,</strong> which we had
+planned as a second outcome due to time constraints and small sample
+size.</li>
+</ul>
+</div>
+<div id="data" class="section level2">
+<h2>Data</h2>
 </div>
 <div id="analysis" class="section level2">
 <h2>Analysis</h2>
 </div>
 <div id="discussion" class="section level2">
 <h2>Discussion</h2>
+</div>
+<div id="verdict" class="section level2">
+<h2>Verdict</h2>
 </div>
 
 
@@ -423,6 +506,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {
