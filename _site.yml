@@ -1,20 +1,22 @@
 name: "site"
 output_dir: "."
 navbar:
-  title: "Home"
+  title: "Bin There, Done That?"
   right:
-    - text: "Home"
+    - text: "Case Briefing"
       href: index.html
-    - text: "Summary Report"
-      href: summary_report.html
-    - text: "Data"
-      href: data_processing.html
-    - text: "Map"
+    - text: "The Rat Files"
+      href: analysis.html
+    - text: "Crime Scene Map"
       href: map.html
-    - icon: fa-envelope fa-lg
-      href: mailto:<you@youremail.com>
+    - text: "Evidence Log"
+      href: data_processing.html
+    - text: "Case Report"
+      href: summary_report.html
     - icon: fa-github fa-lg
-      href: http://github.com/moralesjulian30/
+      href: https://github.com/USERNAME/REPO-NAME
 output:
   html_document:
     theme: flatly
+    css: styles.css
+    code_folding: hide
