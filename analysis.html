@@ -430,17 +430,7 @@ compare full 12-month windows.</p>
 <div class="inquiry">
 <p>Did rat sightings fall as the bin rules took effect?</p>
 </div>
-<pre class="r"><code>rat_sightings =
-  nyc_rodent |&gt;
-  filter(descriptor == &quot;Rat Sighting&quot;)
-
-bin_rules =
-  tibble(
-    date = as.Date(c(&quot;2023-08-01&quot;, &quot;2023-09-05&quot;, &quot;2024-03-01&quot;, &quot;2024-11-12&quot;)),
-    rule = c(&quot;Food businesses&quot;, &quot;Chain businesses&quot;, &quot;All businesses&quot;, &quot;1-9 unit buildings&quot;)
-  )
-
-rat_sightings |&gt;
+<pre class="r"><code>rat_sightings |&gt;
   filter(borough != &quot;Unspecified&quot;, !is.na(borough)) |&gt;
   count(borough, month) |&gt;
   ggplot(aes(x = month, y = n, color = borough)) +
@@ -497,17 +487,19 @@ where those small buildings make up most of the housing. To test this,
 we mapped two things for each ZIP code area: how much of its housing was
 covered by the rule, and how its rat sightings changed from the year
 before the rule (November 2023 to October 2024) to the year after
-(December 2024 to November 2025)</p>
+(December 2024 to November 2025).</p>
 <p><strong><a href="map.html">Investigate the crime scene to see which
 neighborhoods saw rat sightings drop and which didn’t.</a></strong></p>
 <div class="finding">
-<p>Rat sightings fell in most of the city, but not more where the
-residential rule applied most. The largest declines were in Brooklyn and
-parts of Queens and Manhattan, where small buildings make up a low to
-moderate share of housing. Staten Island, where most homes are in small
-buildings, changed the least, and a few of its areas even saw increases.
-This suggests the citywide drop was not driven mainly by the November
-2024 residential rule.</p>
+<p>Rat sightings fell in most of the city, but the pattern doesn’t line
+up neatly with the rule. Queens and Brooklyn, where many homes are in
+small buildings, had the biggest drops (about 30% and 28%). But Staten
+Island, where nearly all homes are in small buildings, fell only about
+8%, and 4 of its areas went up. Manhattan, where the rule covered few
+homes, also changed little (about 9%), and about a third of its areas
+went up. Areas with more small-building housing did not consistently see
+bigger drops, so we can’t credit the November 2024 rule alone for the
+citywide decline.</p>
 </div>
 <div class="exhibit">
 <p>Exhibit D</p>
@@ -542,12 +534,12 @@ change much.</p>
   )</code></pre>
 <p><img src="analysis_files/figure-html/story4-1.png" alt="" width="90%" /></p>
 <div class="finding">
-<p>Mouse sightings fell too. They were already slowly declining before
-the bin rules, then dropped faster in 2024–2025, at the same time as rat
-sightings. Because the rules target street trash that feeds rats, not
-the indoor spaces where mice live, this suggests that part of the drop
-in rat sightings may reflect less reporting to 311 overall, not just
-fewer rats.</p>
+<p>Mouse sightings fell too. After holding steady at about 3,100–3,500 a
+year from 2020 to 2023, they dropped to 2,047 in 2024 and 1,398 in 2025,
+at the same time as rat sightings. Because the rules target street trash
+that feeds rats, not the indoor spaces where mice live, this suggests
+that part of the drop in rat sightings may reflect less reporting to 311
+overall, not just fewer rats.</p>
 </div>
 </div>
 <div id="case-closed" class="section level2">
