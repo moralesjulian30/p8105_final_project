@@ -1,10 +1,14 @@
 ---
-title: "Summary Report"
+title: "Case Report"
 output:
-   html_document: 
+  html_document:
     toc: true
     toc_float: true
 ---
+
+::: {.case-header}
+Case No. 311-RAT &nbsp;&bull;&nbsp; Full report &nbsp;&bull;&nbsp; Investigators: Yueran Pan (yp2743), Zaixin Gao (zg2582), Andrea Vasquez (adv2123), Julian Morales (jem2315)
+:::
 
 ## Motivation
 
@@ -12,9 +16,9 @@ To the world, New York City is the “Big Apple,” but many New Yorkers know it
 
 To cut off rats’ food supply, the city began requiring trash to be placed in lidded bins instead of bags on the curb. The rules were phased in: food-related businesses in 2023, all businesses in March 2024, and buildings with 1–9 residential units in November 2024. But does it work?
 
-This project will test whether 311 rat sightings, a proxy for rat activity, declined after the bin rules took effect, and whether they declined more in neighborhoods where the residential rule applied to more housing.
+This project tests whether 311 rat sightings, a proxy for rat activity, declined after the bin rules took effect, and whether they declined more in neighborhoods where the residential rule applied to more housing.
 
-We also drew on:
+We drew on:
 
 - **NYC Department of Sanitation (DSNY) announcements and adopted rules**, which gave the dates each bin rule took effect ([DSNY containerization timeline](https://www.nyc.gov/site/dsny/news/24-024/nyc-department-sanitation-publishes-draft-rules-formalizing-model-timeline-first); [NYC Rules](https://rules.cityofnewyork.us)).
 - **Estimates of NYC's rat population.** A 2014 study by statistician Jonathan Auerbach used 311 rat sightings to estimate about 2 million rats, and a 2023 update using the same method estimated as many as 3 million ([M&M Pest Control](https://mandmpestcontrol.com/there-are-now-3-million-rats-in-new-york-city-study)). Both use the same data source as our project.
@@ -36,7 +40,7 @@ As we worked with the data, our questions and approach changed:
 - **Seasonality became a central issue.** Rat sightings rise every summer and fall every winter, so a simple before-and-after comparison could mistake a seasonal decline for an effect of the rules. We compared equal 12-month windows before and after the rule.
 - **We added location type.** 311 records where each rat was seen (for example, a restaurant or a 1–2 family house), so we asked whether sightings changed differently at the types of places each rule targeted.
 - **We changed our map geography.** We planned to use community districts, but we mapped NYC Health's 177 modified ZIP code areas instead, because 99% of rat sightings could be matched to one, compared with 96% for community districts.
-- **We focused on visual comparisons instead of a regression model.** Our proposal planned count models, but we decided to focused on telling the story through maps and plots, comparing equal 12-month windows before and after the rule.
+- **We focused on visual comparisons instead of a regression model.** Our proposal planned count models, but we decided to focus on telling the story through maps and plots, comparing equal 12-month windows before and after the rule.
 - **We dropped rodent inspection data,** which we had planned as a second outcome due to time constraints and small sample size. 
 
 
@@ -50,7 +54,7 @@ As we worked with the data, our questions and approach changed:
 
 **Bin rule dates.** We entered the dates each rule took effect from DSNY announcements: food-related businesses (August 1, 2023), chain businesses (September 5, 2023), all businesses (March 1, 2024), and buildings with 1–9 residential units (November 12, 2024). The official rules list slightly earlier legal dates for the first two, but they fall in the same months.
 
-**Cleaning.** 311 writes community districts as text (for example, "09 MANHATTAN"), so we converted them to PLUTO's numeric codes (109). About 4% of rat sightings had an unspecified community district and were excluded from district-level analyses but kept for citywide and borough results. On the map, we left out areas with fewer than 100 buildings and did not calculate percent changes for areas with fewer than 20 reports in the year before the rule, where small numbers would give misleading percentages.
+**Cleaning.** 311 writes community districts as text (for example, "09 MANHATTAN"), so we converted them to PLUTO's numeric codes (109). About 4% of rat sightings had an unspecified community district and were excluded from district-level analyses but kept for citywide and borough results. About 1% could not be matched to a ZIP code area and were left off the map. On the map, we left areas with fewer than 100 buildings gray
 
 ## Analysis
 
