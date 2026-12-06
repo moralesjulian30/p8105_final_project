@@ -87,7 +87,7 @@ modzcta_shapes =
 - **Before:** November 2023 to October 2024
 - **After:** December 2024 to November 2025
 
-November 2024, the month the rule took effect, is left out. Each window covers the same 12 calendar months, so seasonal swings in rat activity cancel out.
+November 2024, the month the rule took effect, is left out. Each window covers the same 12 calendar months, so seasonal changes in rat activity cancel out.
 
 ```{r compare_periods}
 rat_periods =
@@ -108,7 +108,7 @@ rat_periods =
   )
 ```
 
-To compare areas of different sizes, we divide reports by the number of buildings (reports per 1,000 buildings). A few areas, such as Battery Park City and Roosevelt Island, have fewer than 100 buildings, so a handful of reports would give them extreme rates. We decide to leave those areas gray. We also skip the percent change for areas with fewer than 20 reports in the "before" year, where a change of a few reports would look like a huge swing.
+Some ZIP code areas are much larger than others, so raw counts can be misleading. To compare areas of different sizes, we also calculated reports per 1,000 buildings, which you can see by clicking an area on the change map below. A few areas, such as Battery Park City and Roosevelt Island, have fewer than 100 buildings, so a handful of reports would give them extreme rates. We left those areas gray. We also skipped the percent change for areas with fewer than 20 reports in the "before" year, where a change of a few reports would look like a huge swing.
 
 ```{r build_map_data}
 min_buildings = 100
@@ -183,9 +183,15 @@ change_map_data =
     `ZIP codes` = zip_codes,
     `Reports before` = reports_before,
     `Reports after` = reports_after,
+    `Reports per 1,000 buildings (before)` = rate_before,
+    `Reports per 1,000 buildings (after)` = rate_after,
     `% change` = pct_change
   ) |>
-  mutate(`% change` = round(`% change`, 1))
+  mutate(
+    `Reports per 1,000 buildings (before)` = round(`Reports per 1,000 buildings (before)`, 1),
+    `Reports per 1,000 buildings (after)` = round(`Reports per 1,000 buildings (after)`, 1),
+    `% change` = round(`% change`, 1)
+  )
 
 # Center the colors at 0, so decreases are blue and increases are red.
 max_change = max(abs(change_map_data$`% change`), na.rm = TRUE)

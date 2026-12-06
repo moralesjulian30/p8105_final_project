@@ -460,6 +460,40 @@ size.</li>
 </div>
 <div id="data" class="section level2">
 <h2>Data</h2>
+<p><strong>311 Service Requests (NYC Open Data).</strong> We downloaded
+every complaint with complaint type “Rodent” from January 2018 to
+October 2026 through the NYC Open Data API. 311 data are split into two
+datasets (2010–2019 and 2020 to present), so we downloaded one year at a
+time from each and combined them. After removing duplicates, the data
+contained 308,042 rodent complaints. Our main outcome is the 188,206
+complaints classified as “Rat Sighting.” Because the data were
+downloaded in late November 2026, we dropped November 2026, which was
+only partly downloaded, so our time series end in October 2026.</p>
+<p><strong>PLUTO (NYC Department of City Planning).</strong> PLUTO
+describes every tax lot in the city, including its number of buildings
+and residential units. For each area, we calculated the share of
+residential units in buildings with 1–9 units, which measures how much
+of the area’s housing the November 2024 rule covered. We used only
+single-building lots for this share, because PLUTO reports units for the
+whole lot and does not show how they are split across multiple
+buildings.</p>
+<p><strong>NYC Health ZIP code crosswalk and boundaries.</strong> We
+used NYC Health’s crosswalk to assign rat sightings and PLUTO lots to
+modified ZIP code areas, and its boundary file for mapping.</p>
+<p><strong>Bin rule dates.</strong> We entered the dates each rule took
+effect from DSNY announcements: food-related businesses (August 1,
+2023), chain businesses (September 5, 2023), all businesses (March 1,
+2024), and buildings with 1–9 residential units (November 12, 2024). The
+official rules list slightly earlier legal dates for the first two, but
+they fall in the same months.</p>
+<p><strong>Cleaning.</strong> 311 writes community districts as text
+(for example, “09 MANHATTAN”), so we converted them to PLUTO’s numeric
+codes (109). About 4% of rat sightings had an unspecified community
+district and were excluded from district-level analyses but kept for
+citywide and borough results. On the map, we left out areas with fewer
+than 100 buildings and did not calculate percent changes for areas with
+fewer than 20 reports in the year before the rule, where small numbers
+would give misleading percentages.</p>
 </div>
 <div id="analysis" class="section level2">
 <h2>Analysis</h2>
