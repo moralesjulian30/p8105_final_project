@@ -616,7 +616,7 @@ rebuild_zip_map = !file.exists(map_path)
 get_incident_zip = function(year) {
   dataset = if (year < 2020) "76ig-c548" else "erm2-nwe9"
 
-  response = httr::RETRY("GET"
+  response = httr::RETRY("GET,"
     paste0("https://data.cityofnewyork.us/resource/", dataset, ".csv"),
     query = list(
       "$select" = "unique_key, incident_zip",
