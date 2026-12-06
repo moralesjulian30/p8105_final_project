@@ -603,11 +603,17 @@ In November 2024, Manhattan Community District 9 recorded 47 rat-sighting report
 
 The team's saved 311 extract has request IDs but omits the incident ZIP. We query the same two NYC311 datasets for two fields, `unique_key` and `incident_zip`, then attach ZIPs to our existing reports by ID. An annual lookup covers the requests for that year. The join below keeps the original study window even when the live API has newer requests. [NYC311 through 2019](https://data.cityofnewyork.us/d/76ig-c548) · [NYC311 from 2020](https://data.cityofnewyork.us/d/erm2-nwe9)
 
-```{r pluto_import_zip_lookup, message=FALSE}
+In case we encounter service error from NYC 311 (Everytime we knit, R will access the zip code synchronously), I saved the ZIP code downloaded in Dec 5th for the running basis.
+```{r check_saved_zip_map}
+map_path = "data/rat_reports_pluto_modzcta_month.csv"
+rebuild_zip_map = !file.exists(map_path)
+```
+
+```{r pluto_import_zip_lookup, eval=rebuild_zip_map, message=FALSE}
 get_incident_zip = function(year) {
   dataset = if (year < 2020) "76ig-c548" else "erm2-nwe9"
 
-  response = httr::GET(
+  response = httr::RETRY("GET"
     paste0("https://data.cityofnewyork.us/resource/", dataset, ".csv"),
     query = list(
       "$select" = "unique_key, incident_zip",
@@ -647,7 +653,7 @@ stopifnot(!anyDuplicated(zip_lookup$unique_key), !anyDuplicated(zip_crosswalk$zi
 
 We use NYC Health's crosswalk for both the incident ZIP on each report and the ZIP on each PLUTO lot. We then aggregate each source to the same map areas before joining them. This also lets us include a sighting with a known map area even when its community district is missing. For a map, join one month's rows to the polygon layer by the character field `modzcta`. [NYC Health ZIP crosswalk](https://github.com/nychealth/coronavirus-data/blob/master/Geography-resources/ZCTA-to-MODZCTA.csv) · [Map boundaries](https://data.cityofnewyork.us/d/pri4-ifjk)
 
-```{r pluto_export_map_month}
+```{r pluto_export_map_month, eval=rebuild_zip_map}
 map_housing = pluto_lots |>
   inner_join(zip_crosswalk, by = "zipcode") |>
   group_by(modzcta) |>
@@ -672,8 +678,11 @@ map_month = expand_grid(
     buildings > 0 ~ 1000 * rat_reports / buildings
   ))
 
-write_csv(map_month, "data/rat_reports_pluto_modzcta_month.csv")
+write_csv(map_month, map_path)
+```
 
+```{r pluto_map_summary, message=FALSE}
+map_month = read_csv(map_path, col_types = cols(modzcta = col_character()))
 tibble(
   output = c("Community district", "Modified ZIP area"),
   rows = c(nrow(district_month), nrow(map_month)),
