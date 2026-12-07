@@ -11,7 +11,7 @@
 
 
 
-<title>Summary Report</title>
+<title>Case Report</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -33,6 +33,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
@@ -63,6 +64,7 @@ if (window.hljs) {
 
 
 
+<link rel="stylesheet" href="styles.css" type="text/css" />
 
 
 
@@ -221,6 +223,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -316,7 +321,7 @@ div.tocify {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">Home</a>
+      <a class="navbar-brand" href="index.html">Bin There, Done That?</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
@@ -324,25 +329,22 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="index.html">Home</a>
+  <a href="index.html">Case Briefing</a>
 </li>
 <li>
-  <a href="summary_report.html">Summary Report</a>
+  <a href="analysis.html">The Rat Files</a>
 </li>
 <li>
-  <a href="data_processing.html">Data</a>
+  <a href="map.html">Crime Scene Map</a>
 </li>
 <li>
-  <a href="map.html">Map</a>
+  <a href="data_processing.html">Evidence Log</a>
 </li>
 <li>
-  <a href="mailto:&lt;you@youremail.com&gt;">
-    <span class="fa fa-envelope fa-lg"></span>
-     
-  </a>
+  <a href="summary_report.html">Case Report</a>
 </li>
 <li>
-  <a href="http://github.com/moralesjulian30/">
+  <a href="https://github.com/USERNAME/REPO-NAME">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -354,13 +356,26 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
 
 
-<h1 class="title toc-ignore">Summary Report</h1>
+
+<h1 class="title toc-ignore">Case Report</h1>
 
 </div>
 
 
+<div class="case-header">
+<p>Case No. 311-RAT  •  Full report  •  Investigators: Yueran Pan
+(yp2743), Zaixin Gao (zg2582), Andrea Vasquez (adv2123), Julian Morales
+(jem2315)</p>
+</div>
 <div id="motivation" class="section level2">
 <h2>Motivation</h2>
 <p>To the world, New York City is the “Big Apple,” but many New Yorkers
@@ -373,19 +388,125 @@ placed in lidded bins instead of bags on the curb. The rules were phased
 in: food-related businesses in 2023, all businesses in March 2024, and
 buildings with 1–9 residential units in November 2024. But does it
 work?</p>
-<p>This project will test whether 311 rat sightings, a proxy for rat
+<p>This project tests whether 311 rat sightings, a proxy for rat
 activity, declined after the bin rules took effect, and whether they
 declined more in neighborhoods where the residential rule applied to
 more housing.</p>
+<p>We drew on:</p>
+<ul>
+<li><strong>NYC Department of Sanitation (DSNY) announcements and
+adopted rules</strong>, which gave the dates each bin rule took effect
+(<a
+href="https://www.nyc.gov/site/dsny/news/24-024/nyc-department-sanitation-publishes-draft-rules-formalizing-model-timeline-first">DSNY
+containerization timeline</a>; <a
+href="https://rules.cityofnewyork.us">NYC Rules</a>).</li>
+<li><strong>Estimates of NYC’s rat population.</strong> A 2014 study by
+statistician Jonathan Auerbach used 311 rat sightings to estimate about
+2 million rats, and a 2023 update using the same method estimated as
+many as 3 million (<a
+href="https://mandmpestcontrol.com/there-are-now-3-million-rats-in-new-york-city-study">M&amp;M
+Pest Control</a>). Both use the same data source as our project.</li>
+<li><strong>The NYC Health Department’s 2024 leptospirosis
+advisory</strong>, which reported a record number of human cases and
+linked infections to exposure to rat urine, including from trash (<a
+href="https://www.nyc.gov/assets/doh/downloads/pdf/han/advisory/2024/han-advisory-10.pdf">2024
+Health Advisory #10</a>).</li>
+<li><strong>P8105 course material</strong>, including reading data from
+APIs, iteration, and interactive maps and plots.</li>
+</ul>
 </div>
 <div id="initial-questions" class="section level2">
 <h2>Initial Questions</h2>
+<p>We started with two broad questions that evolved as we explored the
+data:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Original question:</strong> Did 311 rat sightings decline
+after the trash bin rules took effect?
+<ul>
+<li><strong>Evolved into:</strong> Did they decline once we account for
+the strong seasonal pattern in rat sightings, and did they decline at
+the types of places each rule targeted?</li>
+</ul></li>
+<li><strong>Original question:</strong> Did sightings decline more in
+neighborhoods where the November 2024 residential rule applied to more
+housing?
+<ul>
+<li><strong>Evolved into:</strong> Can we see this pattern on a map, by
+comparing each ZIP code area’s share of small-building housing with its
+change in rat sightings?</li>
+</ul></li>
+<li><strong>New question:</strong> Is the drop really about rats, or are
+New Yorkers reporting less to 311 in general? We added mouse sightings
+as a comparison, since mice mostly live indoors and should not be
+affected by rules about street trash.</li>
+</ol>
+<p>As we worked with the data, our questions and approach changed:</p>
+<ul>
+<li><strong>Seasonality became a central issue.</strong> Rat sightings
+rise every summer and fall every winter, so a simple before-and-after
+comparison could mistake a seasonal decline for an effect of the rules.
+We compared equal 12-month windows before and after the rule.</li>
+<li><strong>We added location type.</strong> 311 records where each rat
+was seen (for example, a restaurant or a 1–2 family house), so we asked
+whether sightings changed differently at the types of places each rule
+targeted.</li>
+<li><strong>We changed our map geography.</strong> We planned to use
+community districts, but we mapped NYC Health’s 177 modified ZIP code
+areas instead, because 99% of rat sightings could be matched to one,
+compared with 96% for community districts.</li>
+<li><strong>We focused on visual comparisons instead of a regression
+model.</strong> Our proposal planned count models, but we decided to
+focus on telling the story through maps and plots, comparing equal
+12-month windows before and after the rule.</li>
+<li><strong>We dropped rodent inspection data,</strong> which we had
+planned as a second outcome due to time constraints and small sample
+size.</li>
+</ul>
+</div>
+<div id="data" class="section level2">
+<h2>Data</h2>
+<p><strong>311 Service Requests (NYC Open Data).</strong> We downloaded
+every complaint with complaint type “Rodent” from January 2018 to
+October 2026 through the NYC Open Data API. 311 data are split into two
+datasets (2010–2019 and 2020 to present), so we downloaded one year at a
+time from each and combined them. After removing duplicates, the data
+contained 308,042 rodent complaints. Our main outcome is the 188,206
+complaints classified as “Rat Sighting.” Because the data were
+downloaded in late November 2026, we dropped November 2026, which was
+only partly downloaded, so our time series end in October 2026.</p>
+<p><strong>PLUTO (NYC Department of City Planning).</strong> PLUTO
+describes every tax lot in the city, including its number of buildings
+and residential units. For each area, we calculated the share of
+residential units in buildings with 1–9 units, which measures how much
+of the area’s housing the November 2024 rule covered. We used only
+single-building lots for this share, because PLUTO reports units for the
+whole lot and does not show how they are split across multiple
+buildings.</p>
+<p><strong>NYC Health ZIP code crosswalk and boundaries.</strong> We
+used NYC Health’s crosswalk to assign rat sightings and PLUTO lots to
+modified ZIP code areas, and its boundary file for mapping.</p>
+<p><strong>Bin rule dates.</strong> We entered the dates each rule took
+effect from DSNY announcements: food-related businesses (August 1,
+2023), chain businesses (September 5, 2023), all businesses (March 1,
+2024), and buildings with 1–9 residential units (November 12, 2024). The
+official rules list slightly earlier legal dates for the first two, but
+they fall in the same months.</p>
+<p><strong>Cleaning.</strong> 311 writes community districts as text
+(for example, “09 MANHATTAN”), so we converted them to PLUTO’s numeric
+codes (109). About 4% of rat sightings had an unspecified community
+district and were excluded from district-level analyses but kept for
+citywide and borough results. About 1% could not be matched to a ZIP
+code area and were left off the map. On the map, we left areas with
+fewer than 100 buildings gray</p>
 </div>
 <div id="analysis" class="section level2">
 <h2>Analysis</h2>
 </div>
 <div id="discussion" class="section level2">
 <h2>Discussion</h2>
+</div>
+<div id="verdict" class="section level2">
+<h2>Verdict</h2>
 </div>
 
 
@@ -423,6 +544,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

@@ -33,6 +33,7 @@
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
@@ -63,6 +64,7 @@ if (window.hljs) {
 
 
 
+<link rel="stylesheet" href="styles.css" type="text/css" />
 
 
 
@@ -221,6 +223,9 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -316,7 +321,7 @@ div.tocify {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">Home</a>
+      <a class="navbar-brand" href="index.html">Bin There, Done That?</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
@@ -324,25 +329,22 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="index.html">Home</a>
+  <a href="index.html">Case Briefing</a>
 </li>
 <li>
-  <a href="summary_report.html">Summary Report</a>
+  <a href="analysis.html">The Rat Files</a>
 </li>
 <li>
-  <a href="data_processing.html">Data</a>
+  <a href="map.html">Crime Scene Map</a>
 </li>
 <li>
-  <a href="map.html">Map</a>
+  <a href="data_processing.html">Evidence Log</a>
 </li>
 <li>
-  <a href="mailto:&lt;you@youremail.com&gt;">
-    <span class="fa fa-envelope fa-lg"></span>
-     
-  </a>
+  <a href="summary_report.html">Case Report</a>
 </li>
 <li>
-  <a href="http://github.com/moralesjulian30/">
+  <a href="https://github.com/USERNAME/REPO-NAME">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -354,6 +356,14 @@ div.tocify {
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">Bin There, Done That? Evaluating Rat
@@ -362,11 +372,15 @@ Activity After NYC’s Trash Bin Mandate</h1>
 </div>
 
 
+<div class="case-header">
+<p>Case No. 311-RAT  •  Suspect: NYC’s trash bin rules  •  Status: Under
+investigation</p>
+</div>
 <p><img src="images/Brown-rat-Escaping-bin.png" style="width:75%"></p>
 <div id="the-other-new-yorkers" class="section level2">
 <h2>The Other New Yorkers</h2>
-<p>In the city that never sleeps, neither do its rats. For centuries,
-rats have been as much a part of New York City’s urban landscape as its
+<p>In the city that never sleeps, neither do its rats. For years, rats
+have been as much a part of New York City’s urban landscape as its
 crowded streets, bustling subway stations, and towering buildings. While
 New Yorkers have grown accustomed to sharing their city with these
 unwelcome residents, the persistent presence of rats remains a
@@ -376,50 +390,84 @@ accessibility of garbage have provided rats with ample opportunities to
 thrive. In an effort to reclaim its streets from these notorious
 residents, New York City has turned its attention to one of their most
 reliable food sources: its trash.</p>
-<p>New York established a phase based plan to implement a new trash
-collecting culture in the city. On August 2023, phase 1 of NYC’s bin
-rules took effect requiring all food business to place all their trash
-in a 30–96 gallon container with a secure lid. A month later, phase 2
-was put into effect mandating all non‑food chain businesses with 5+ NYC
-locations to use bins over bags. March 2024 marked phase 3 where now
-trash for ALL business in NYC must be in bins with secure lids. The
-final phase of NYC’s bin rules took effect in November 2024 requiring
-all 1–9 unit buildings to maintain the secure bin requirement, finally
-making loose black bags on the curb banned.</p>
-<p>But has this bin regulating solution solved</p>
+<p>Between 2023 and 2024, the city phased in a new trash culture. In
+August 2023, food businesses had to start putting their trash in lidded
+bins. A month later, the rule expanded to chain businesses with 5+ NYC
+locations. In March 2024, it covered all businesses, and in November
+2024, buildings with 1–9 residential units joined in, finally banning
+loose black bags on the curb across most of the city.</p>
+<p>So, did it work? We followed the rats through 311 to find out.</p>
 </div>
-<div id="map" class="section level2">
-<h2>Map</h2>
+<div id="the-case-at-a-glance" class="section level2">
+<h2>The Case at a Glance</h2>
+<div class="evidence-cards">
+<div class="evidence-card">
+<p><span class="number">188,206</span> rat sightings reported to 311
+from 2018–2026</p>
 </div>
-<div id="data-sources" class="section level2">
-<h2>Data Sources</h2>
-<p><strong>NYC 311 Service Requests</strong> (2010–2019 and
-2020–present): NYC 311 is New York City’s official non‑emergency
-information and service line. This public service provides 24/7 access
-to over 2,000 city services and handles them as service requests, such
-as noise complaints, pothole reports, and pest/rodent control. NYC Open
-Data records 311 calls as complaint data and maintains a “Rodent”
-complaint type, with each complaint falling under one of the following
-descriptor classifications: <em>Condition Attracting Rodents</em>,
-<em>Mouse Sighting</em>, <em>Rat Sighting</em>, <em>Signs of
-Rodents</em>, and <em>Rodent Bite - PCS Only</em>.</p>
-<p><strong>PLUTO</strong>: share of residential units in 1–9 unit
-buildings in each community district</p>
-<p><strong>NYC Community District boundaries</strong>: for mapping</p>
+<div class="evidence-card">
+<p><span class="number">4</span> bin rules phased in from 2023 to
+2024</p>
 </div>
-<div id="meet-the-team" class="section level2">
-<h2>Meet the Team</h2>
+<div class="evidence-card">
+<p><span class="number">177</span> ZIP code areas investigated</p>
+</div>
+<div class="evidence-card">
+<p><span class="number">−20.8%</span> citywide drop in rat sightings in
+the year after the last rule</p>
+</div>
+</div>
+<div class="stamp">
+<p>Case reopened</p>
+</div>
+</div>
+<div id="open-the-case-files" class="section level2">
+<h2>Open the Case Files</h2>
+<ul>
+<li><strong><a href="analysis.html">The Rat Files</a>:</strong> our
+investigation, told as four exhibits, starting by establishing the
+city’s baseline (<em>Rat Season</em>: rats take the winter off).
+<ul>
+<li><em>Exhibit A, From Bags to Bins:</em> what happened to sightings as
+each rule kicked in.</li>
+<li><em>Exhibit B, Where the Rats Get Reported:</em> restaurants, homes,
+and everything in between.</li>
+<li><em>Exhibit C, Where the Bins Mattered Most:</em> did sightings fall
+more where more homes had to switch to bins?</li>
+<li><em>Exhibit D, The Mouse in the Room:</em> a reality check on what
+311 data can tell us.</li>
+</ul></li>
+<li><strong><a href="map.html">Crime Scene Map</a>:</strong> Investigate
+the crime scene and find out which neighborhoods saw rat sightings drop
+and which didn’t.</li>
+<li><strong><a href="data_processing.html">Evidence Log</a>:</strong>
+where our data came from and how we cleaned it.</li>
+<li><strong><a href="summary_report.html">Case Report</a>:</strong> the
+full write-up, including what our evidence can and cannot prove.</li>
+<li><strong><a href="https://github.com/USERNAME/REPO-NAME">GitHub
+Repository</a>:</strong> all of our code.</li>
+</ul>
+</div>
+<div id="video-briefing" class="section level2">
+<h2>Video Briefing</h2>
+<iframe width="560" height="315" src="INSER YOUTUBE VIDEO LINK" frameborder="0" allowfullscreen>
+</iframe>
+</div>
+<div id="the-investigators" class="section level2">
+<h2>The Investigators</h2>
 <ul>
 <li>Yueran Pan (yp2743)</li>
 <li>Zaixin Gao (zg2582)</li>
 <li>Andrea Vasquez (adv2123)</li>
 <li>Julian Morales (jem2315)</li>
 </ul>
-</div>
-<div id="screencast" class="section level2">
-<h2>Screencast</h2>
 <p><img
 src="https://media1.tenor.com/m/f3qJ_VX8HMoAAAAd/rat-dancing-dancing-rat.gif" /></p>
+<div class="case-footer">
+<p>P8105 Data Science I • Fall 2026 • Columbia University Mailman School
+of Public Health<br> All plots use the viridis palette, which is
+readable for people with color blindness.</p>
+</div>
 </div>
 
 
@@ -457,6 +505,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

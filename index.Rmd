@@ -1,39 +1,76 @@
 ---
-title: "Bin There, Done That? Evaluating Rat Activity After NYC’s Trash Bin
-Mandate"
+title: "Bin There, Done That? Evaluating Rat Activity After NYC's Trash Bin Mandate"
 output:
-  html_document: 
+  html_document:
     toc: true
     toc_float: true
 ---
+
+::: {.case-header}
+Case No. 311-RAT &nbsp;&bull;&nbsp; Suspect: NYC's trash bin rules &nbsp;&bull;&nbsp; Status: Under investigation
+:::
 
 <img src="images/Brown-rat-Escaping-bin.png" style="width:75%">
 
 ## The Other New Yorkers
 
-In the city that never sleeps, neither do its rats. For centuries, rats have been as much a part of New York City's urban landscape as its crowded streets, bustling subway stations, and towering buildings. While New Yorkers have grown accustomed to sharing their city with these unwelcome residents, the persistent presence of rats remains a significant public health and sanitation concern. Among the many factors contributing to the city's longstanding rat problem, the abundance and accessibility of garbage have provided rats with ample opportunities to thrive. In an effort to reclaim its streets from these notorious residents, New York City has turned its attention to one of their most reliable food sources: its trash.
+In the city that never sleeps, neither do its rats. For years, rats have been as much a part of New York City's urban landscape as its crowded streets, bustling subway stations, and towering buildings. While New Yorkers have grown accustomed to sharing their city with these unwelcome residents, the persistent presence of rats remains a significant public health and sanitation concern. Among the many factors contributing to the city's longstanding rat problem, the abundance and accessibility of garbage have provided rats with ample opportunities to thrive. In an effort to reclaim its streets from these notorious residents, New York City has turned its attention to one of their most reliable food sources: its trash.
 
-New York established a phase based plan to implement a new trash collecting culture in the city. On August 2023, phase 1 of NYC's bin rules took effect requiring all food business to place all their trash in a 30–96 gallon container with a secure lid. A month later, phase 2 was put into effect mandating all non‑food chain businesses with 5+ NYC locations to use bins over bags. March 2024 marked phase 3 where now trash for ALL business in NYC must be in bins with secure lids. The final phase of NYC's bin rules took effect in November 2024 requiring all 1–9 unit buildings to maintain the secure bin requirement, finally making loose black bags on the curb banned.
+Between 2023 and 2024, the city phased in a new trash culture. In August 2023, food businesses had to start putting their trash in lidded bins. A month later, the rule expanded to chain businesses with 5+ NYC locations. In March 2024, it covered all businesses, and in November 2024, buildings with 1–9 residential units joined in, finally banning loose black bags on the curb across most of the city.
 
-But has this bin regulating solution solved 
+So, did it work? We followed the rats through 311 to find out.
 
-## Map
+## The Case at a Glance
 
-## Data Sources
-**NYC 311 Service Requests** (2010–2019 and 2020–present): NYC 311 is New York City’s official non‑emergency information and service line. This public service provides 24/7 access to over 2,000 city services and handles them as service requests, such as noise complaints, pothole reports, and pest/rodent control. NYC Open Data records 311 calls as complaint data and maintains a "Rodent" complaint type, with each complaint falling under one of the following descriptor classifications: *Condition Attracting Rodents*, *Mouse Sighting*, *Rat Sighting*, *Signs of Rodents*, and *Rodent Bite - PCS Only*.
-  
-**PLUTO**: share of residential units in 1–9 unit buildings in each
-  community district
-  
-**NYC Community District boundaries**: for mapping
+::: {.evidence-cards}
+::: {.evidence-card}
+[188,206]{.number}
+rat sightings reported to 311 from 2018&ndash;2026
+:::
+::: {.evidence-card}
+[4]{.number}
+bin rules phased in from 2023 to 2024
+:::
+::: {.evidence-card}
+[177]{.number}
+ZIP code areas investigated
+:::
+::: {.evidence-card}
+[&minus;20.8%]{.number}
+citywide drop in rat sightings in the year after the last rule
+:::
+:::
 
-## Meet the Team
+::: {.stamp}
+Case reopened
+:::
+
+## Open the Case Files
+
+- **[The Rat Files](analysis.html):** our investigation, told as four exhibits, starting by establishing the city's baseline (*Rat Season*: rats take the winter off).
+    - *Exhibit A, From Bags to Bins:* what happened to sightings as each rule kicked in.
+    - *Exhibit B, Where the Rats Get Reported:* restaurants, homes, and everything in between.
+    - *Exhibit C, Where the Bins Mattered Most:* did sightings fall more where more homes had to switch to bins?
+    - *Exhibit D, The Mouse in the Room:* a reality check on what 311 data can tell us.
+- **[Crime Scene Map](map.html):** Investigate the crime scene and find out which neighborhoods saw rat sightings drop and which didn't.
+- **[Evidence Log](data_processing.html):** where our data came from and how we cleaned it.
+- **[Case Report](summary_report.html):** the full write-up, including what our evidence can and cannot prove.
+- **[GitHub Repository](https://github.com/USERNAME/REPO-NAME):** all of our code.
+
+## Video Briefing
+
+<iframe width="560" height="315" src="INSER YOUTUBE VIDEO LINK" frameborder="0" allowfullscreen></iframe>
+
+## The Investigators
+
 - Yueran Pan (yp2743)
 - Zaixin Gao (zg2582)
 - Andrea Vasquez (adv2123)
 - Julian Morales (jem2315)
 
-## Screencast
-
-(This is just a placeholder)
 ![](https://media1.tenor.com/m/f3qJ_VX8HMoAAAAd/rat-dancing-dancing-rat.gif)
+
+::: {.case-footer}
+P8105 Data Science I &bull; Fall 2026 &bull; Columbia University Mailman School of Public Health<br>
+All plots use the viridis palette, which is readable for people with color blindness.
+:::

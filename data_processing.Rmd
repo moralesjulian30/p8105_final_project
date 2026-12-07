@@ -11,6 +11,7 @@ library(tidyverse)
 library(httr)
 library(plotly)
 ```
+
 ```{r echo=FALSE, message=FALSE, warning=FALSE}
 knitr::opts_chunk$set(
   fig.width = 6,
@@ -33,7 +34,7 @@ scale_fill_discrete = scale_fill_viridis_d
 
 The data come from the NYC Open Data API, read with `GET()`, so anyone can rerun this file. The API returns only 1,000 rows by default, so we raise `$limit` and download one year at a time. 311 is split into two datasets: `76ig-c548` covers 2010-2019 and `erm2-nwe9` covers 2020 to present. We keep every complaint with complaint type "Rodent" and choose the descriptor ("Rat Sighting") later, so no category is lost.
 
-### Function to download 311 data set
+### Function to download data set
 
 ```{r download_function}
 get_rodent_year = function(dataset_id, yr) {
@@ -52,6 +53,7 @@ get_rodent_year = function(dataset_id, yr) {
     )
   ) |>
     content("text") |>
+    I() |>
     read_csv(col_types = cols(.default = "c"))
 }
 ```
@@ -79,11 +81,9 @@ if (!file.exists("data/rodent_311.csv")) {
 
 ### 311 Call Data cleaning
 
-311 writes community districts like "09 MANHATTAN", while PLUTO uses codes like 109. We convert them to PLUTO's format so the two datasets can be joined. We also drop the current month, which is incomplete.
+311 writes community districts like "09 MANHATTAN", while PLUTO uses codes like 109. We convert them to PLUTO's format so the two datasets can be joined. We also drop November 2026, which was only partly downloaded.
 
 ```{r clean_data, message = FALSE, warning=FALSE}
-last_full_month = lubridate::floor_date(Sys.Date(), "month")
-
 nyc_rodent =
   read_csv("data/rodent_311.csv", col_types = cols(.default = "c")) |>
   janitor::clean_names() |>
@@ -111,15 +111,11 @@ nyc_rodent =
     latitude = as.numeric(latitude),
     longitude = as.numeric(longitude)
   ) |>
-  filter(month < last_full_month) |>
+  filter(month < as.Date("2026-11-01")) |>
   select(
     unique_key, created_date, year, month, descriptor,
     borough, community_board, community_district, location_type, latitude, longitude
   )
-
-## view dataset 
-
-view(nyc_rodent)
 ```
 
 The dataset has `r nrow(nyc_rodent)` rodent complaints from `r min(nyc_rodent$created_date)` to `r max(nyc_rodent$created_date)`.
@@ -233,87 +229,41 @@ rat_sightings |>
 
 ### Rat sighting's by Location type 
 
-```{r location-plot, fig.width=12, fig.height=65, out.width="100%", warning=FALSE, message = FALSE}
-# Rat sightings detailed by specific location type 
+```{r location-top12-plot, fig.width = 10, fig.height = 12, warning = FALSE, message = FALSE}
 rat_location_summary = 
   nyc_rodent |>
   filter(descriptor == "Rat Sighting") |>
-  mutate(
-    year = lubridate::year(created_date)
-  ) |>
-  filter(year >= 2018, year <= 2026) |>
   group_by(year, location_type) |>
   summarize(
     n = n_distinct(unique_key),
     .groups = "drop"
   )
 
-location_groups =
+top_locations =
   rat_location_summary |>
-  distinct(location_type) |>
-  arrange(location_type) |>
-  mutate(
-    plot_group = ceiling(row_number() / 12)
+  group_by(location_type) |>
+  summarize(total = sum(n)) |>
+  slice_max(total, n = 12)
+
+rat_location_summary |>
+  filter(location_type %in% top_locations$location_type) |>
+  ggplot(aes(x = year, y = n)) +
+  geom_line(color = "steelblue") +
+  geom_point(color = "steelblue") +
+  facet_wrap(~ location_type, scales = "free_y", ncol = 3) +
+  labs(
+    title = "Annual rat sightings by location type (12 most common)",
+    subtitle = "2026 includes January thorugh October only",
+    x = "Year",
+    y = "Number of rat sightings"
   )
-
-rat_location_split =
-  rat_location_summary |>
-  left_join(location_groups, by = "location_type")
-
-plot_locations = function(group_number) {
-
-  rat_location_split |>
-    filter(plot_group == group_number) |>
-    ggplot(aes(
-      x = year,
-      y = n,
-      group = location_type
-    )) +
-    geom_line(
-      color = "steelblue",
-      linewidth = 0.7
-    ) +
-    geom_point(
-      color = "steelblue",
-      size = 1.5
-    ) +
-    facet_wrap(
-      ~location_type,
-      scales = "free_y",
-      ncol = 2,
-      labeller = label_wrap_gen(width = 25)
-    ) +
-    scale_x_continuous(
-      breaks = seq(2018, 2026, 2)
-    ) +
-    scale_y_continuous(
-      labels = scales::label_comma()
-    ) +
-    labs(
-      title = paste("Annual Rat Sightings by Location Type - Group", group_number),
-      x = "Year",
-      y = "Number of Reported Rat Sightings"
-    ) +
-    theme_minimal() +
-    theme(
-      strip.text = element_text(size = 9, face = "bold"),
-      axis.text.x = element_text(size = 8),
-      axis.text.y = element_text(size = 8),
-      panel.spacing = grid::unit(1.5, "lines"),
-      plot.title = element_text(size = 13, face = "bold")
-    )
-}
 ```
 
-```{r location-plots, fig.width=12, fig.height=18, out.width="100%", results='asis', warning=FALSE, message=FALSE}
-for (i in sort(unique(rat_location_split$plot_group))) {
-  print(plot_locations(i))
-}
-```
-
-The summary table and plot above uses `rat sightings` as main outcomes and uses `location_type` to track the rates of rats by building type. The first plot uses the raw data building type definitions and there are `r n_distinct(rat_location_summary$location_type)` total types.
+The summary plots above uses `rat sightings` as main outcomes and uses `location_type` to track the rates of rats by building type. The first plot uses the raw data building type definitions and there are `r n_distinct(rat_location_summary$location_type)` total types.
 
 To facilitate comparisons of reported rat activity before and after the implementation of NYC's waste containerization regulations, the 56 original location types recorded in the 311 dataset were recategorized into four broader groups: food businesses, commercial establishments, residential buildings, and other locations. Schools and public school cafeterias were grouped with commercial establishments, while mixed-use buildings were classified as residential buildings. Hospitals and all remaining locations that could not be reliably classified under the regulations were grouped into the "Other" category. Variations in naming conventions for equivalent location types were also consolidated within their respective groups to maintain consistency across the study period.
+
+We grouped location types into three categories that roughly match the bin rules: food businesses, other businesses, and small residential buildings (1–3 family dwellings). Chain businesses cannot be identified from location type. Buildings with 4–9 units are recorded together with larger apartment buildings (for example, "3+ Family Apt. Building"), so they cannot be separated and are included under "Unclassified."
 
 ```{r message=FALSE, warning = FALSE}
 rat_location_grouped =
@@ -334,7 +284,7 @@ rat_location_grouped =
         "Retail Store",
         "Store",
         "Office Building"
-      ) ~ "All businesses",
+      ) ~ "Other businesses",
 
       location_type %in% c(
         "1-2 Family Dwelling",
@@ -343,7 +293,7 @@ rat_location_grouped =
         "1-2 Family Mixed Use Building",
         "1-3 Family Mixed Use Building",
         "Private House"
-      ) ~ "1-9 unit buildings",
+      ) ~ "Small residential (1-3 family)",
 
       TRUE ~ "Unclassified"
     )
@@ -404,58 +354,7 @@ rat_group_plot
 
 ### City mapping of Rat sightings 
 
-```{r message=FALSE, warning=FALSE}
-#General Map Framework
-#2018 map
-nyc_rat_2018 = 
-  nyc_rodent |> 
-  select(year, descriptor, latitude, longitude) |> 
-  filter(
-    !is.na(year),
-    !is.na(descriptor),
-    !is.na(latitude),
-    !is.na(longitude),
-    year == "2018",
-    latitude != 0,
-    longitude != 0,
-    descriptor == "Rat Sighting"
-  )
-
-nyc_rat_2018 |> 
-  ggplot(aes(x = latitude, y = longitude, type = "scatter", mode = "markers",
-    color = descriptor, alpha = 0.5)) + 
-  geom_point()
-
-nyc_rat_2018 |> 
-  plot_ly(x = ~latitude, y = ~longitude, type = "scatter", mode = "markers",
-    color = ~descriptor, alpha = 0.5)
-
-# 2026 map
-nyc_rat_2026 = 
-  nyc_rodent |> 
-  select(year, descriptor, latitude, longitude) |> 
-  filter(
-    !is.na(year),
-    !is.na(descriptor),
-    !is.na(latitude),
-    !is.na(longitude),
-    year == "2026",
-    latitude != 0,
-    longitude != 0,
-    descriptor == "Rat Sighting"
-  )
-
-nyc_rat_2026 |> 
-  ggplot(aes(x = latitude, y = longitude, type = "scatter", mode = "markers",
-    color = descriptor, alpha = 0.5)) + 
-  geom_point()
-
-nyc_rat_2026 |> 
-  plot_ly(x = ~latitude, y = ~longitude, type = "scatter", mode = "markers",
-    color = ~descriptor, alpha = 0.5)
-```
-
-```{r message=FALSE, warning=FALSE, fig.width=12, fig.height=20}
+```{r message=FALSE, warning=FALSE, fig.width=12, fig.height=12}
 nyc_rat_allmap = 
   nyc_rodent |> 
   select(year, descriptor, latitude, longitude) |> 
@@ -468,15 +367,13 @@ nyc_rat_allmap =
     longitude != 0,
     descriptor == "Rat Sighting"
   ) |> 
-  group_by(year) |> 
-  ggplot(aes(x = latitude, y = longitude, type = "scatter", mode = "markers",
-    color = descriptor, alpha = 0.5)) + 
-  geom_point() + 
-  facet_wrap(.~year, ncol = 2)
+  ggplot(aes(x = longitude, y = latitude)) + 
+  geom_point(alpha = 0.1, size = 0.2, color = "steelblue") + 
+  coord_quickmap() +
+  facet_wrap(~ year, ncol = 3)
 
 nyc_rat_allmap
 ```
-
 
 ### PLUTO housing data by community district (Kayla_PLUTO(Data)_cleaning)
 
@@ -596,11 +493,13 @@ district_month |>
 
 In November 2024, Manhattan Community District 9 recorded 47 rat-sighting reports. Its 2,614 recorded buildings give an area-wide reporting rate of 18.0 per 1,000 buildings that month. Among the 39,397 residential units on single-building lots, 3,608 (9.16%) were in buildings with 1–9 residential units.
 *vacant units lot (elaborate more)
+
 #### Import incident ZIPs and the map geography
 
 The team's saved 311 extract has request IDs but omits the incident ZIP. We query the same two NYC311 datasets for two fields, `unique_key` and `incident_zip`, then attach ZIPs to our existing reports by ID. An annual lookup covers the requests for that year. The join below keeps the original study window even when the live API has newer requests. [NYC311 through 2019](https://data.cityofnewyork.us/d/76ig-c548) · [NYC311 from 2020](https://data.cityofnewyork.us/d/erm2-nwe9)
 
 In case we encounter service error from NYC 311 (Everytime we knit, R will access the zip code synchronously), I saved the ZIP code downloaded in Dec 5th for the running basis.
+
 ```{r check_saved_zip_map}
 map_path = "data/rat_reports_pluto_modzcta_month.csv"
 rebuild_zip_map = !file.exists(map_path)
@@ -624,6 +523,7 @@ get_incident_zip = function(year) {
   )
   httr::stop_for_status(response)
   year_lookup = httr::content(response, "text", encoding = "UTF-8") |>
+    I() |>
     read_csv(col_types = cols(.default = col_character()))
   stopifnot(nrow(year_lookup) < 100000)
   year_lookup
@@ -687,3 +587,6 @@ tibble(
   reports_in_study_window = nrow(study_sightings)
 )
 ```
+
+
+

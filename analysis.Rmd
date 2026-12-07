@@ -1,0 +1,226 @@
+---
+title: "The Rat Files"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+library(plotly)
+
+knitr::opts_chunk$set(
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 10,
+  fig.asp = 0.5,
+  out.width = "90%"
+)
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+
+options(
+  ggplot2.continuous.colour = "viridis",
+  ggplot2.continuous.fill = "viridis"
+)
+
+scale_colour_discrete = scale_colour_viridis_d
+scale_fill_discrete = scale_fill_viridis_d
+```
+
+```{r load_data, include = FALSE}
+# Reads the 311 data saved by the Data & Methods page and cleans it the same way.
+
+nyc_rodent =
+  read_csv("data/rodent_311.csv", col_types = cols(.default = "c")) |>
+  janitor::clean_names() |>
+  distinct(unique_key, .keep_all = TRUE) |>
+  mutate(
+    created_date = as.Date(created_date),
+    year = lubridate::year(created_date),
+    month = lubridate::floor_date(created_date, "month")
+  ) |>
+  filter(month < as.Date("2026-11-01"))
+
+rat_sightings =
+  nyc_rodent |>
+  filter(descriptor == "Rat Sighting")
+
+bin_rules =
+  tibble(
+    date = as.Date(c("2023-08-01", "2023-09-05", "2024-03-01", "2024-11-12")),
+    rule = c("Food businesses", "Chain businesses", "All businesses", "1-9 unit buildings")
+  )
+```
+
+::: {.case-header}
+Case No. 311-RAT &nbsp;&bull;&nbsp; Four exhibits &nbsp;&bull;&nbsp; One question: did the bins work?
+:::
+
+Instead of a single model, we present our evidence as four exhibits. Each one follows a specific line of inquiry about rats, trash, and the city's bin rules. First, we establish what "normal" looks like.
+
+::: {.exhibit}
+Baseline
+:::
+
+## Rat Season: Establishing the City's Baseline
+
+::: {.inquiry}
+Before looking for changes, what does a "normal" year of rat sightings look like?
+:::
+
+```{r rat_seasonality_plot, fig.width = 10, fig.asp = 0.5}
+winters =
+  tibble(
+    start = as.Date(paste0(2017:2025, "-12-01")),
+    end = as.Date(paste0(2018:2026, "-03-01"))
+  )
+
+rat_sightings |>
+  filter(borough != "Unspecified", !is.na(borough)) |>
+  count(borough, month) |>
+  ggplot(aes(x = month, y = n, color = borough)) +
+  geom_rect(
+    data = winters,
+    aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+    inherit.aes = FALSE,
+    fill = "lightblue",
+    alpha = 0.3
+  ) +
+  geom_line() +
+  scale_x_date(date_breaks = "6 months", date_labels = "%b %Y") +
+  labs(
+    title = "Seasonal patterns in rat sightings by borough",
+    subtitle = "Shaded areas mark winter (December to February)",
+    x = NULL,
+    y = "Number of rat sightings",
+    color = "Borough"
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+::: {.finding}
+Rat sightings peak every summer and drop every winter, in every borough. Any before-and-after comparison has to account for this, so we compare full 12-month windows.
+:::
+
+::: {.exhibit}
+Exhibit A
+:::
+
+## From Bags to Bins
+
+::: {.inquiry}
+Did rat sightings fall as the bin rules took effect?
+:::
+
+```{r rat_borough_plot, fig.width = 10, fig.asp = 0.5}
+rat_sightings |>
+  filter(borough != "Unspecified", !is.na(borough)) |>
+  count(borough, month) |>
+  ggplot(aes(x = month, y = n, color = borough)) +
+  geom_line() +
+  geom_vline(
+    data = bin_rules,
+    aes(xintercept = date),
+    linetype = "dashed",
+    color = "red"
+  ) +
+  labs(
+    title = "Monthly 311 rat sightings by borough",
+    subtitle = "Dashed lines: bin rules for food businesses (Aug 2023), chains (Sep 2023),\nall businesses (Mar 2024), and 1-9 unit buildings (Nov 2024)",
+    x = "Year",
+    y = "Number of rat sightings",
+    color = "Borough"
+  )
+```
+
+::: {.finding}
+Citywide, rat sightings fell 20.8% in the year after the November 2024 rule. Summer peaks in 2025 and 2026 were lower than in 2022–2024. Note that the first three rules came right after the 2023 summer peak, so the drop after them is partly seasonal.
+:::
+
+::: {.exhibit}
+Exhibit B
+:::
+
+## Where the Rats Get Reported
+
+::: {.inquiry}
+Where are rats being seen, and did sightings change at the places each rule targeted?
+:::
+
+```{r story2}
+# Julian's Map goes here
+```
+
+::: {.finding}
+[add description of the map -- which location types had the most sightings, and whether sightings at small residential buildings dropped after November 2024.]
+:::
+
+::: {.exhibit}
+Exhibit C
+:::
+
+## Where the Bins Mattered Most
+
+::: {.inquiry}
+Did sightings fall more in neighborhoods where more homes had to switch to bins?
+:::
+
+The November 2024 rule only covered buildings with 1–9 residential units. If the bins worked, rat sightings should have dropped the most where those small buildings make up most of the housing. To test this, we mapped two things for each ZIP code area: how much of its housing was covered by the rule, and how its rat sightings changed from the year before the rule (November 2023 to October 2024) to the year after (December 2024 to November 2025).
+
+**[Investigate the crime scene to see which neighborhoods saw rat sightings drop and which didn't.](map.html)**
+
+::: {.finding}
+Rat sightings fell in most of the city, but the pattern doesn't line up neatly with the rule. Queens and Brooklyn, where many homes are in small buildings, had the biggest drops (about 30% and 28%). But Staten Island, where nearly all homes are in small buildings, fell only about 8%, and 4 of its areas went up. Manhattan, where the rule covered few homes, also changed little (about 9%), and about a third of its areas went up. Areas with more small-building housing did not consistently see bigger drops, so we can't credit the November 2024 rule alone for the citywide decline.
+:::
+
+::: {.exhibit}
+Exhibit D
+:::
+
+## The Mouse in the Room
+
+::: {.inquiry}
+Is the drop really about rats, or are people just reporting less to 311?
+:::
+
+The bin rules target street trash, which feeds rats. Mice in NYC mostly live indoors, so if the rules worked, mouse sightings should not change much.
+
+```{r story4}
+nyc_rodent |>
+  filter(descriptor %in% c("Rat Sighting", "Mouse Sighting")) |>
+  count(month, descriptor) |>
+  ggplot(aes(x = month, y = n)) +
+  geom_line(color = "#2a2622") +
+  geom_vline(
+    data = bin_rules,
+    aes(xintercept = date),
+    linetype = "dashed",
+    color = "red"
+  ) +
+  facet_wrap(~ descriptor, ncol = 1, scales = "free_y") +
+  labs(
+    title = "Monthly rat and mouse sightings reported to 311",
+    subtitle = "Dashed lines mark the bin rules. Each panel has its own scale.",
+    x = "Year",
+    y = "Number of sightings"
+  )
+```
+
+::: {.finding}
+Mouse sightings fell too. After holding steady at about 3,100–3,500 a year from 2020 to 2023, they dropped to 2,047 in 2024 and 1,398 in 2025, at the same time as rat sightings. Because the rules target street trash that feeds rats, not the indoor spaces where mice live, this suggests that part of the drop in rat sightings may reflect less reporting to 311 overall, not just fewer rats.
+:::
+
+## Case Closed?
+
+::: {.stamp}
+Verdict: [ADD]
+:::
+
+[add conclusion here.]
+
+::: {.caveat}
+311 sightings measure what New Yorkers report, not how many rats there are. Our evidence is consistent with the bin rules working, but it cannot prove they caused the decline. See the [Case Report](summary_report.html) for the full discussion.
+:::

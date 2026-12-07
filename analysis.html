@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>The Rat Files</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+<link rel="stylesheet" href="styles.css" type="text/css" />
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Bin There, Done That?</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="index.html">Case Briefing</a>
+</li>
+<li>
+  <a href="analysis.html">The Rat Files</a>
+</li>
+<li>
+  <a href="map.html">Crime Scene Map</a>
+</li>
+<li>
+  <a href="data_processing.html">Evidence Log</a>
+</li>
+<li>
+  <a href="summary_report.html">Case Report</a>
+</li>
+<li>
+  <a href="https://github.com/USERNAME/REPO-NAME">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">The Rat Files</h1>
+
+</div>
+
+
+<div class="case-header">
+<p>Case No. 311-RAT  •  Four exhibits  •  One question: did the bins
+work?</p>
+</div>
+<p>Instead of a single model, we present our evidence as four exhibits.
+Each one follows a specific line of inquiry about rats, trash, and the
+city’s bin rules. First, we establish what “normal” looks like.</p>
+<div class="exhibit">
+<p>Baseline</p>
+</div>
+<div id="rat-season-establishing-the-citys-baseline"
+class="section level2">
+<h2>Rat Season: Establishing the City’s Baseline</h2>
+<div class="inquiry">
+<p>Before looking for changes, what does a “normal” year of rat
+sightings look like?</p>
+</div>
+<pre class="r"><code>winters =
+  tibble(
+    start = as.Date(paste0(2017:2025, &quot;-12-01&quot;)),
+    end = as.Date(paste0(2018:2026, &quot;-03-01&quot;))
+  )
+
+rat_sightings |&gt;
+  filter(borough != &quot;Unspecified&quot;, !is.na(borough)) |&gt;
+  count(borough, month) |&gt;
+  ggplot(aes(x = month, y = n, color = borough)) +
+  geom_rect(
+    data = winters,
+    aes(xmin = start, xmax = end, ymin = -Inf, ymax = Inf),
+    inherit.aes = FALSE,
+    fill = &quot;lightblue&quot;,
+    alpha = 0.3
+  ) +
+  geom_line() +
+  scale_x_date(date_breaks = &quot;6 months&quot;, date_labels = &quot;%b %Y&quot;) +
+  labs(
+    title = &quot;Seasonal patterns in rat sightings by borough&quot;,
+    subtitle = &quot;Shaded areas mark winter (December to February)&quot;,
+    x = NULL,
+    y = &quot;Number of rat sightings&quot;,
+    color = &quot;Borough&quot;
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))</code></pre>
+<p><img src="analysis_files/figure-html/rat_seasonality_plot-1.png" alt="" width="90%" /></p>
+<div class="finding">
+<p>Rat sightings peak every summer and drop every winter, in every
+borough. Any before-and-after comparison has to account for this, so we
+compare full 12-month windows.</p>
+</div>
+<div class="exhibit">
+<p>Exhibit A</p>
+</div>
+</div>
+<div id="from-bags-to-bins" class="section level2">
+<h2>From Bags to Bins</h2>
+<div class="inquiry">
+<p>Did rat sightings fall as the bin rules took effect?</p>
+</div>
+<pre class="r"><code>rat_sightings |&gt;
+  filter(borough != &quot;Unspecified&quot;, !is.na(borough)) |&gt;
+  count(borough, month) |&gt;
+  ggplot(aes(x = month, y = n, color = borough)) +
+  geom_line() +
+  geom_vline(
+    data = bin_rules,
+    aes(xintercept = date),
+    linetype = &quot;dashed&quot;,
+    color = &quot;red&quot;
+  ) +
+  labs(
+    title = &quot;Monthly 311 rat sightings by borough&quot;,
+    subtitle = &quot;Dashed lines: bin rules for food businesses (Aug 2023), chains (Sep 2023),\nall businesses (Mar 2024), and 1-9 unit buildings (Nov 2024)&quot;,
+    x = &quot;Year&quot;,
+    y = &quot;Number of rat sightings&quot;,
+    color = &quot;Borough&quot;
+  )</code></pre>
+<p><img src="analysis_files/figure-html/rat_borough_plot-1.png" alt="" width="90%" /></p>
+<div class="finding">
+<p>Citywide, rat sightings fell 20.8% in the year after the November
+2024 rule. Summer peaks in 2025 and 2026 were lower than in 2022–2024.
+Note that the first three rules came right after the 2023 summer peak,
+so the drop after them is partly seasonal.</p>
+</div>
+<div class="exhibit">
+<p>Exhibit B</p>
+</div>
+</div>
+<div id="where-the-rats-get-reported" class="section level2">
+<h2>Where the Rats Get Reported</h2>
+<div class="inquiry">
+<p>Where are rats being seen, and did sightings change at the places
+each rule targeted?</p>
+</div>
+<pre class="r"><code># Julian&#39;s Map goes here</code></pre>
+<div class="finding">
+<p>[add description of the map – which location types had the most
+sightings, and whether sightings at small residential buildings dropped
+after November 2024.]</p>
+</div>
+<div class="exhibit">
+<p>Exhibit C</p>
+</div>
+</div>
+<div id="where-the-bins-mattered-most" class="section level2">
+<h2>Where the Bins Mattered Most</h2>
+<div class="inquiry">
+<p>Did sightings fall more in neighborhoods where more homes had to
+switch to bins?</p>
+</div>
+<p>The November 2024 rule only covered buildings with 1–9 residential
+units. If the bins worked, rat sightings should have dropped the most
+where those small buildings make up most of the housing. To test this,
+we mapped two things for each ZIP code area: how much of its housing was
+covered by the rule, and how its rat sightings changed from the year
+before the rule (November 2023 to October 2024) to the year after
+(December 2024 to November 2025).</p>
+<p><strong><a href="map.html">Investigate the crime scene to see which
+neighborhoods saw rat sightings drop and which didn’t.</a></strong></p>
+<div class="finding">
+<p>Rat sightings fell in most of the city, but the pattern doesn’t line
+up neatly with the rule. Queens and Brooklyn, where many homes are in
+small buildings, had the biggest drops (about 30% and 28%). But Staten
+Island, where nearly all homes are in small buildings, fell only about
+8%, and 4 of its areas went up. Manhattan, where the rule covered few
+homes, also changed little (about 9%), and about a third of its areas
+went up. Areas with more small-building housing did not consistently see
+bigger drops, so we can’t credit the November 2024 rule alone for the
+citywide decline.</p>
+</div>
+<div class="exhibit">
+<p>Exhibit D</p>
+</div>
+</div>
+<div id="the-mouse-in-the-room" class="section level2">
+<h2>The Mouse in the Room</h2>
+<div class="inquiry">
+<p>Is the drop really about rats, or are people just reporting less to
+311?</p>
+</div>
+<p>The bin rules target street trash, which feeds rats. Mice in NYC
+mostly live indoors, so if the rules worked, mouse sightings should not
+change much.</p>
+<pre class="r"><code>nyc_rodent |&gt;
+  filter(descriptor %in% c(&quot;Rat Sighting&quot;, &quot;Mouse Sighting&quot;)) |&gt;
+  count(month, descriptor) |&gt;
+  ggplot(aes(x = month, y = n)) +
+  geom_line(color = &quot;#2a2622&quot;) +
+  geom_vline(
+    data = bin_rules,
+    aes(xintercept = date),
+    linetype = &quot;dashed&quot;,
+    color = &quot;red&quot;
+  ) +
+  facet_wrap(~ descriptor, ncol = 1, scales = &quot;free_y&quot;) +
+  labs(
+    title = &quot;Monthly rat and mouse sightings reported to 311&quot;,
+    subtitle = &quot;Dashed lines mark the bin rules. Each panel has its own scale.&quot;,
+    x = &quot;Year&quot;,
+    y = &quot;Number of sightings&quot;
+  )</code></pre>
+<p><img src="analysis_files/figure-html/story4-1.png" alt="" width="90%" /></p>
+<div class="finding">
+<p>Mouse sightings fell too. After holding steady at about 3,100–3,500 a
+year from 2020 to 2023, they dropped to 2,047 in 2024 and 1,398 in 2025,
+at the same time as rat sightings. Because the rules target street trash
+that feeds rats, not the indoor spaces where mice live, this suggests
+that part of the drop in rat sightings may reflect less reporting to 311
+overall, not just fewer rats.</p>
+</div>
+</div>
+<div id="case-closed" class="section level2">
+<h2>Case Closed?</h2>
+<div class="stamp">
+<p>Verdict: [ADD]</p>
+</div>
+<p>[add conclusion here.]</p>
+<div class="caveat">
+<p>311 sightings measure what New Yorkers report, not how many rats
+there are. Our evidence is consistent with the bin rules working, but it
+cannot prove they caused the decline. See the <a
+href="summary_report.html">Case Report</a> for the full discussion.</p>
+</div>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
