@@ -10,6 +10,7 @@ output:
 ```{r setup, include = FALSE}
 library(tidyverse)
 library(plotly)
+library(leaflet)
 
 knitr::opts_chunk$set(
   message = FALSE,
@@ -151,11 +152,316 @@ Where are rats being seen, and did sightings change at the places each rule targ
 :::
 
 ```{r story2}
-# Julian's Map goes here
+# Rat sightings by grouped location type----
+rat_location_summary = 
+  nyc_rodent |>
+  filter(descriptor == "Rat Sighting") |>
+  mutate(year = lubridate::year(created_date),
+    location_group = case_when(
+      # Food businesses
+      location_type %in% c(
+        "Catering Service",
+        "Grocery Store",
+        "Restaurant",
+        "Restaurant/Bar/Deli/Bakery"
+      ) ~ "Food Businesses",
+
+      # Commercial establishments
+      location_type %in% c(
+        "Building (Non-Residential)",
+        "Commercial Building",
+        "Commercial Property",
+        "Office Building",
+        "Retail Store",
+        "Store",
+        "Cafeteria - Public School",
+        "School",
+        "School/Pre-School"
+      ) ~ "Commercial Establishments",
+
+      # Residential buildings
+      location_type %in% c(
+        "1-2 Family Dwelling",
+        "1-2 FamilyDwelling",
+        "1-3 Family Dwelling",
+        "1-2 Family Mixed Use Building",
+        "1-3 Family Mixed Use Building",
+        "3+ Family Mixed Use Building",
+        "3+ Family Apartment Building",
+        "3+ Family Apt",
+        "3+ Family Apt.",
+        "3+ Family Apt. Building",
+        "3+Family Apt.",
+        "Apartment",
+        "Private House",
+        "Residence",
+        "Residential Building",
+        "Residential Property",
+        "Single Room Occupancy (SRO)"
+      ) ~ "Residential Buildings",
+
+      # All remaining locations
+      TRUE ~ "Other"
+    ),
+
+    location_group = factor(location_group,
+      levels = c(
+        "Food Businesses",
+        "Commercial Establishments",
+        "Residential Buildings",
+        "Other"
+      )
+    )
+  ) |>
+  filter(year >= 2018, year <= 2026) |>
+  group_by(year, location_group) |>
+  summarize(n = n_distinct(unique_key), .groups = "drop")
+
+
+# Bin regulation implementation dates----
+bin_rules = tibble(
+  regulation = c(
+    "Food Businesses",
+    "Chain Businesses",
+    "All Businesses",
+    "Residential Buildings (1-9 Units)"
+  ),
+  implementation_date = as.Date(c(
+    "2023-08-01",
+    "2023-09-05",
+    "2024-03-01",
+    "2024-11-12"
+  )),
+  location_group = c(
+    "Food Businesses",
+    "Commercial Establishments",
+    "Commercial Establishments",
+    "Residential Buildings"
+  )
+) |>
+  mutate(implementation_year = lubridate::decimal_date(implementation_date))
+
+
+# Plot annual rat sightings by location group-----
+rat_location_summary |>
+  ggplot(aes(x = year, y = n, color = location_group, group = location_group)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_vline(data = bin_rules, aes(xintercept = implementation_year, color = location_group),
+    linetype = "dashed",
+    linewidth = 0.7, alpha = 0.8, show.legend = FALSE) +
+  scale_x_continuous(breaks = seq(2018, 2026, 1)) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  scale_color_manual(values = 
+                       c("Food Businesses" = "darkgreen",
+                         "Commercial Establishments" = "steelblue",
+                         "Residential Buildings" = "purple",
+                         "Other" = "gray50")) +
+  labs(
+    title = "Annual Rat Sightings by Location Group",
+    subtitle = "Dashed red lines indicate bin regulation implementation dates",
+    x = "Year",
+    y = "Number of Reported Rat Sightings",
+    color = "Location Group",
+    caption = paste(
+      "August 2023: Food Businesses",
+      "September 2023: Chain Businesses",
+      "March 2024: All Businesses",
+      "November 2024: Residential Buildings (1-9 Units)",
+      sep = "\n"
+    )
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 9),
+        axis.text.y = element_text(size = 9),
+        plot.title = element_text(size = 14, face = "bold"),
+        plot.subtitle = element_text(size = 10),
+        plot.caption = element_text(size = 8, hjust = 0),
+        legend.position = "bottom")
+```
+
+```{r story3}
+# Prepare rat sightings for interactive mapping----
+rat_map_data =
+  nyc_rodent |>
+  filter(descriptor == "Rat Sighting") |>
+  mutate(
+    year = lubridate::year(created_date),
+
+    location_group = case_when(
+
+      # Food businesses
+      location_type %in% c(
+        "Catering Service",
+        "Grocery Store",
+        "Restaurant",
+        "Restaurant/Bar/Deli/Bakery"
+      ) ~ "Food Businesses",
+
+      # Commercial establishments
+      location_type %in% c(
+        "Building (Non-Residential)",
+        "Commercial Building",
+        "Commercial Property",
+        "Office Building",
+        "Retail Store",
+        "Store",
+        "Cafeteria - Public School",
+        "School",
+        "School/Pre-School"
+      ) ~ "Commercial Establishments",
+
+      # Residential buildings
+      location_type %in% c(
+        "1-2 Family Dwelling",
+        "1-2 FamilyDwelling",
+        "1-3 Family Dwelling",
+        "1-2 Family Mixed Use Building",
+        "1-3 Family Mixed Use Building",
+        "3+ Family Mixed Use Building",
+        "3+ Family Apartment Building",
+        "3+ Family Apt",
+        "3+ Family Apt.",
+        "3+ Family Apt. Building",
+        "3+Family Apt.",
+        "Apartment",
+        "Private House",
+        "Residence",
+        "Residential Building",
+        "Residential Property",
+        "Single Room Occupancy (SRO)"
+      ) ~ "Residential Buildings",
+
+      # All remaining locations
+      TRUE ~ "Other"
+    )
+  ) |>
+  filter(year >= 2018, year <= 2026) |>
+  mutate(
+    latitude = as.numeric(latitude),
+    longitude = as.numeric(longitude)
+  ) |>
+  drop_na(latitude, longitude) |>
+  distinct(unique_key, .keep_all = TRUE) |>
+  select(
+    unique_key,
+    created_date,
+    year,
+    location_type,
+    location_group,
+    latitude,
+    longitude
+  )
+
+# Interactive mapping function ----
+plot_interactive_map = function(
+    selected_group,
+    point_color,
+    map_title
+) {
+
+  # Filter for selected location group
+  map_data =
+    rat_map_data |>
+    filter(location_group == selected_group)
+
+  # Identify available years
+  years = sort(unique(map_data$year))
+
+  # Create base map of NYC
+  interactive_map =
+    leaflet(
+      options = leafletOptions(preferCanvas = TRUE),
+      height = 600
+    ) |>
+    addProviderTiles(providers$Esri.WorldGrayCanvas) |>
+    setView(
+      lng = -73.95,
+      lat = 40.72,
+      zoom = 10
+    )
+
+  # Create separate map layers for each year
+  for (yr in years) {
+
+    year_data =
+      map_data |>
+      filter(year == yr)
+
+    interactive_map =
+      interactive_map |>
+      addCircleMarkers(
+        data = year_data,
+        lng = ~longitude,
+        lat = ~latitude,
+        radius = 3,
+        color = point_color,
+        stroke = FALSE,
+        fillOpacity = 0.6,
+        group = as.character(yr),
+
+        # Information displayed when clicking a point
+        popup = ~paste0(
+          "<b>Location Type:</b> ", location_type,
+          "<br><b>Date:</b> ", created_date,
+          "<br><b>Complaint ID:</b> ", unique_key
+        ),
+
+        # Cluster nearby sightings
+        clusterOptions = markerClusterOptions(
+          disableClusteringAtZoom = 15
+        ),
+        clusterId = paste0("cluster_", yr)
+      )
+  }
+
+  # Add interactive year selection
+  interactive_map =
+    interactive_map |>
+    addLayersControl(
+      baseGroups = as.character(years),
+      options = layersControlOptions(
+        collapsed = FALSE
+      ),
+      position = "topright"
+    ) |>
+    addControl(
+      html = paste0("<b>", map_title, "</b>"),
+      position = "topleft"
+    ) |>
+    hideGroup(as.character(years[-1])) |>
+    showGroup(as.character(years[1]))
+
+  return(interactive_map)
+}
+
+
+# Residential rat sightings map ----
+residential_map =
+  plot_interactive_map(
+    selected_group = "Residential Buildings",
+    point_color = "purple",
+    map_title = "Residential Rat Sightings"
+  )
+
+residential_map
+
+
+# Commercial rat sightings map ----
+commercial_map =
+  plot_interactive_map(
+    selected_group = "Commercial Establishments",
+    point_color = "steelblue",
+    map_title = "Commercial Rat Sightings"
+  )
+
+commercial_map
 ```
 
 ::: {.finding}
-[add description of the map -- which location types had the most sightings, and whether sightings at small residential buildings dropped after November 2024.]
+Residential buildings consistently accounted for the largest number of reported rat sightings between 2018 and 2026, followed by other locations and commercial establishments. Residential sightings peaked in 2024 before declining following the November 2024 residential bin mandate. Similarly, commercial establishments experienced a noticeable decline in reported sightings following the implementation of commercial bin regulations in 2023 and 2024. While these trends suggest a potential association between waste containerization and reduced rat activity, they do not establish causality. Food businesses could not be adequately evaluated due to the limited availability of food-specific location classifications beyond 2020.
+
+The accompanying interactive maps provide a geographic representation of reported rat sightings at residential and commercial establishments. Click through individual years from 2018 to 2026 to track changes in the geographic distribution and concentration of 311 complaints before and after the implementation of the bin regulations. These maps complement the annual trend analysis to explore whether reductions in reported rat activity appear geographically widespread or concentrated within particular areas of New York City.
 :::
 
 ::: {.exhibit}
@@ -196,7 +502,7 @@ nyc_rodent |>
   geom_line(color = "#2a2622") +
   geom_vline(
     data = bin_rules,
-    aes(xintercept = date),
+    aes(xintercept = implementation_date),
     linetype = "dashed",
     color = "red"
   ) +
