@@ -55,7 +55,7 @@ Case reopened
 - **[Crime Scene Map](map.html):** Investigate the crime scene and find out which neighborhoods saw rat sightings drop and which didn't.
 - **[Evidence Log](data_processing.html):** where our data came from and how we cleaned it.
 - **[Case Report](summary_report.html):** the full write-up, including what our evidence can and cannot prove.
-- **[GitHub Repository](https://github.com/USERNAME/REPO-NAME):** all of our code.
+- **[GitHub Repository](https://github.com/moralesjulian30/p8105_final_project):** all of our code.
 
 ## Video Briefing
 

@@ -14,7 +14,7 @@ navbar:
     - text: "Case Report"
       href: summary_report.html
     - icon: fa-github fa-lg
-      href: https://github.com/USERNAME/REPO-NAME
+      href: https://github.com/moralesjulian30/p8105_final_project
 output:
   html_document:
     theme: flatly
