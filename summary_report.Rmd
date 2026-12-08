@@ -73,4 +73,8 @@ As we worked with the data, our questions and approach changed:
 
 ## Discussion
 
-## Verdict
+The biggest question is whether the drop reflects fewer rats or fewer reports. 311 sightings measure how often New Yorkers see a rat and decide to report it, not how many rats there are, so changes in public attention, in the 311 system, or in how complaints are classified can change the number of reports on their own. The mouse sightings suggest this may be happening. The bin rules target street trash, which feeds rats, not the indoor spaces where mice live, so mouse sightings should not have changed much. Instead, they fell from about 3,100–3,500 a year in 2020–2023 to 2,047 in 2024 and 1,398 in 2025. Mouse sightings started falling in 2024, before the residential rule, while rat sightings that year were about the same as in 2023. Part of the drop in rat sightings may therefore reflect less reporting overall, rather than fewer rats.
+
+Our design also limits how much we can conclude about any single rule. Four rules took effect within 16 months, alongside other city rat-control efforts, so our before-and-after comparisons cannot separate the effect of one rule from the others or from other changes happening at the same time. Because we compared equal 12-month windows instead of fitting a statistical model, we also cannot account for long-term trends or say how likely the differences are to be due to chance.
+
+Several next steps could address these limitations. A time-series model that accounts for seasonality and long-term trends would give a stronger test of each rule. NYC Health's rodent inspection results, which record whether inspectors found active rat signs, would provide an outcome that does not depend on residents' reporting. Following the data for more years after the last rule would also show whether the decline lasts.
