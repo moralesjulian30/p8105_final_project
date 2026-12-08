@@ -459,7 +459,7 @@ commercial_map
 ```
 
 ::: {.finding}
-Residential buildings consistently accounted for the largest number of reported rat sightings between 2018 and 2026, followed by other locations and commercial establishments. Residential sightings peaked in 2024 before declining following the November 2024 residential bin mandate. Similarly, commercial establishments experienced a noticeable decline in reported sightings following the implementation of commercial bin regulations in 2023 and 2024. While these trends suggest a potential association between waste containerization and reduced rat activity, they do not establish causality. Food businesses could not be adequately evaluated due to the limited availability of food-specific location classifications beyond 2020.
+Residential buildings consistently accounted for the largest number of reported rat sightings between 2018 and 2026, followed by other locations and commercial establishments. Residential sightings peaked in 2024 before declining following the November 2024 residential bin mandate. Similarly, commercial establishments experienced a noticeable decline in reported sightings following the implementation of commercial bin regulations in 2023 and 2024.
 
 The accompanying interactive maps provide a geographic representation of reported rat sightings at residential and commercial establishments. Click through individual years from 2018 to 2026 to track changes in the geographic distribution and concentration of 311 complaints before and after the implementation of the bin regulations. These maps complement the annual trend analysis to explore whether reductions in reported rat activity appear geographically widespread or concentrated within particular areas of New York City.
 :::
