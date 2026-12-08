@@ -525,7 +525,7 @@ Mouse sightings fell too. After holding steady at about 3,100–3,500 a year fro
 Verdict: Not proven
 :::
 
-Rat sightings fell about 21% after the last bin rule, and fell more where more homes had to switch to bins. But mouse sightings, which the rules should not affect, fell too. The bins may be working, but 311 data alone cannot prove it.
+Rat sightings fell about 21% after the last bin rule, and fell in most neighborhoods, but not consistently more where more homes had to switch to bins. The bins may be working, but 311 data alone cannot prove it.
 
 ::: {.caveat}
 311 sightings measure what New Yorkers report, not how many rats there are. Our evidence is consistent with the bin rules working, but it cannot prove they caused the decline. See the [Case Report](summary_report.html) for the full discussion.
