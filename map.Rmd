@@ -172,6 +172,58 @@ mapview(
 )
 ```
 
+##Rat reports before and after the rule
+
+The two maps below use the same color scale, so colors can be compared directly. Moving or zooming one map moves the other.
+
+```{r map_before_after}
+rate_values = c(rat_map_data$rate_before, rat_map_data$rate_after)
+rate_breaks =
+  quantile(rate_values, probs = seq(0, 1, by = 0.1), na.rm = TRUE) |>
+  round() |>
+  unique()
+rate_breaks[1] = floor(min(rate_values, na.rm = TRUE))
+rate_breaks[length(rate_breaks)] = ceiling(max(rate_values, na.rm = TRUE))
+
+rate_palette = viridisLite::magma(length(rate_breaks) - 1, direction = -1)
+
+make_rate_map = function(rate_column, report_column, layer_title) {
+  map_data =
+    rat_map_data |>
+    select(
+      `ZIP codes` = zip_codes,
+      `Buildings` = buildings,
+      `Rat reports` = all_of(report_column),
+      `Reports per 1,000 buildings` = all_of(rate_column)
+    ) |>
+    mutate(`Reports per 1,000 buildings` = round(`Reports per 1,000 buildings`, 1))
+
+  mapview(
+    map_data,
+    zcol = "Reports per 1,000 buildings",
+    layer.name = layer_title,
+    label = paste0(
+      "ZIP ", rat_map_data$zip_codes, ": ",
+      round(rat_map_data[[rate_column]], 1), " per 1,000 buildings"
+    ),
+    at = rate_breaks,
+    col.regions = rate_palette,
+    alpha.regions = 0.8
+  )
+}
+
+map_before = make_rate_map(
+  "rate_before", "reports_before",
+  "Before<br>(per 1,000 bldgs)"
+)
+map_after = make_rate_map(
+  "rate_after", "reports_after",
+  "After<br>(per 1,000 bldgs)"
+)
+
+sync(map_before, map_after, ncol = 2)
+```
+
 ## How did rat sightings change after the rule?
 
 This map shows the percent change in rat sighting reports from the year before the November 2024 rule to the year after. Blue areas had fewer reports after the rule, and red areas had more. Gray areas have too few buildings or too few reports to give a reliable percentage. If the rule worked, the areas with many small buildings in the first map should look bluer here.
