@@ -172,7 +172,7 @@ mapview(
 )
 ```
 
-##Rat reports before and after the rule
+## Rat reports before and after the rule
 
 The two maps below use the same color scale, so colors can be compared directly. Moving or zooming one map moves the other.
 
