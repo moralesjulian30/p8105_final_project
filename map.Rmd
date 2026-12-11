@@ -11,6 +11,7 @@ library(tidyverse)
 library(sf)
 library(mapview)
 library(leafsync)
+library(leaflet)
 
 knitr::opts_chunk$set(
   message = FALSE,
@@ -223,6 +224,194 @@ map_after = make_rate_map(
 
 sync(map_before, map_after, ncol = 2)
 ```
+
+
+## Rat on Your Neighborhood: Zoom In and Investigate Yourself!
+
+
+```{r story3}
+# Prepare rat sightings for interactive mapping----
+location_map_data =
+  nyc_rodent |>
+  filter(descriptor == "Rat Sighting") |>
+  mutate(
+    year = lubridate::year(created_date),
+
+    location_group = case_when(
+
+      # Food businesses
+      location_type %in% c(
+        "Catering Service",
+        "Grocery Store",
+        "Restaurant",
+        "Restaurant/Bar/Deli/Bakery"
+      ) ~ "Food Businesses",
+
+      # Commercial establishments
+      location_type %in% c(
+        "Building (Non-Residential)",
+        "Commercial Building",
+        "Commercial Property",
+        "Office Building",
+        "Retail Store",
+        "Store",
+        "Cafeteria - Public School",
+        "School",
+        "School/Pre-School"
+      ) ~ "Commercial Establishments",
+
+      # Residential buildings
+      location_type %in% c(
+        "1-2 Family Dwelling",
+        "1-2 FamilyDwelling",
+        "1-3 Family Dwelling",
+        "1-2 Family Mixed Use Building",
+        "1-3 Family Mixed Use Building",
+        "3+ Family Mixed Use Building",
+        "3+ Family Apartment Building",
+        "3+ Family Apt",
+        "3+ Family Apt.",
+        "3+ Family Apt. Building",
+        "3+Family Apt.",
+        "Apartment",
+        "Private House",
+        "Residence",
+        "Residential Building",
+        "Residential Property",
+        "Single Room Occupancy (SRO)"
+      ) ~ "Residential Buildings",
+
+      # All remaining locations
+      TRUE ~ "Other"
+    )
+  ) |>
+  filter(year >= 2018, year <= 2026) |>
+  mutate(
+    latitude = as.numeric(latitude),
+    longitude = as.numeric(longitude)
+  ) |>
+  drop_na(latitude, longitude) |>
+  distinct(unique_key, .keep_all = TRUE) |>
+  select(
+    unique_key,
+    created_date,
+    year,
+    location_type,
+    location_group,
+    latitude,
+    longitude
+  )
+
+# Interactive mapping function ----
+plot_interactive_map = function(
+    selected_group,
+    point_color,
+    map_title
+) {
+
+  # Filter for selected location group
+  map_data =
+    location_map_data |>
+    filter(location_group == selected_group)
+
+  # Identify available years
+  years = sort(unique(map_data$year))
+
+  # Create base map of NYC
+  interactive_map =
+    leaflet(
+      options = leafletOptions(preferCanvas = TRUE),
+      height = 600
+    ) |>
+    addProviderTiles(providers$Esri.WorldGrayCanvas) |>
+    setView(
+      lng = -73.95,
+      lat = 40.72,
+      zoom = 10
+    )
+
+  # Create separate map layers for each year
+  for (yr in years) {
+
+    year_data =
+      map_data |>
+      filter(year == yr)
+
+    interactive_map =
+      interactive_map |>
+      addCircleMarkers(
+        data = year_data,
+        lng = ~longitude,
+        lat = ~latitude,
+        radius = 3,
+        color = point_color,
+        stroke = FALSE,
+        fillOpacity = 0.6,
+        group = as.character(yr),
+
+        # Information displayed when clicking a point
+        popup = ~paste0(
+          "<b>Location Type:</b> ", location_type,
+          "<br><b>Date:</b> ", created_date,
+          "<br><b>Complaint ID:</b> ", unique_key
+        ),
+
+        # Cluster nearby sightings
+        clusterOptions = markerClusterOptions(
+          disableClusteringAtZoom = 15
+        ),
+        clusterId = paste0("cluster_", yr)
+      )
+  }
+
+  # Add interactive year selection
+  interactive_map =
+    interactive_map |>
+    addLayersControl(
+      baseGroups = as.character(years),
+      options = layersControlOptions(
+        collapsed = FALSE
+      ),
+      position = "topright"
+    ) |>
+    addControl(
+      html = paste0("<b>", map_title, "</b>"),
+      position = "topleft"
+    ) |>
+    hideGroup(as.character(years[-1])) |>
+    showGroup(as.character(years[1]))
+
+  return(interactive_map)
+}
+
+
+# Residential rat sightings map ----
+residential_map =
+  plot_interactive_map(
+    selected_group = "Residential Buildings",
+    point_color = "purple",
+    map_title = "Residential Rat Sightings"
+  )
+
+# Commercial rat sightings map ----
+commercial_map =
+  plot_interactive_map(
+    selected_group = "Commercial Establishments",
+    point_color = "steelblue",
+    map_title = "Commercial Rat Sightings"
+  )
+
+# Combine interactive maps side by side ----
+leafsync::sync(
+  residential_map,
+  commercial_map,
+  ncol = 2,
+  sync = "none"
+)
+```
+
+The interactive maps provide a geographic representation of reported rat sightings at residential and commercial establishments. Click through individual years from 2018 to 2026 to track changes in the geographic distribution and concentration of 311 complaints before and after the implementation of the bin regulations. These maps explore whether reductions in reported rat activity appear widespread or concentrated within particular areas of New York City.
+
 
 ## How did rat sightings change after the rule?
 

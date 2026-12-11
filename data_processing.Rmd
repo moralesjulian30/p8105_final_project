@@ -261,10 +261,6 @@ rat_location_summary |>
 
 The summary plots above uses `rat sightings` as main outcomes and uses `location_type` to track the rates of rats by building type. The first plot uses the raw data building type definitions and there are `r n_distinct(rat_location_summary$location_type)` total types.
 
-To facilitate comparisons of reported rat activity before and after the implementation of NYC's waste containerization regulations, the 56 original location types recorded in the 311 dataset were recategorized into four broader groups: food businesses, commercial establishments, residential buildings, and other locations. Schools and public school cafeterias were grouped with commercial establishments, while mixed-use buildings were classified as residential buildings. Hospitals and all remaining locations that could not be reliably classified under the regulations were grouped into the "Other" category. Variations in naming conventions for equivalent location types were also consolidated within their respective groups to maintain consistency across the study period.
-
-We grouped location types into three categories that roughly match the bin rules: food businesses, other businesses, and small residential buildings (1–3 family dwellings). Chain businesses cannot be identified from location type. Buildings with 4–9 units are recorded together with larger apartment buildings (for example, "3+ Family Apt. Building"), so they cannot be separated and are included under "Unclassified."
-
 ```{r message=FALSE, warning = FALSE}
 rat_location_grouped =
   nyc_rodent |>
@@ -348,9 +344,11 @@ rat_group_plot =
     color = "Bin Rule Group"
   ) +
   theme_minimal()
-
-rat_group_plot
 ```
+
+To facilitate comparisons of reported rat activity before and after the implementation of NYC's waste containerization regulations, the 56 original location types recorded in the 311 dataset were recategorized into four broader groups: food businesses, commercial establishments, residential buildings, and other locations. Schools and public school cafeterias were grouped with commercial establishments, while mixed-use buildings were classified as residential buildings. Hospitals and all remaining locations that could not be reliably classified under the regulations were grouped into the "Other" category. Variations in naming conventions for equivalent location types were also consolidated within their respective groups to maintain consistency across the study period.
+
+We grouped location types into three categories that roughly match the bin rules: food businesses, other businesses, and small residential buildings (1–3 family dwellings). Chain businesses cannot be identified from location type. Buildings with 4–9 units are recorded together with larger apartment buildings (for example, "3+ Family Apt. Building"), so they cannot be separated and are included under "Unclassified."
 
 ### City mapping of Rat sightings 
 
@@ -374,6 +372,8 @@ nyc_rat_allmap =
 
 nyc_rat_allmap
 ```
+
+The facet_wrapped maps above detail rat sightings by their specific location across New York using latitude and longitude coordinates across all years in our study. This figure serves as the basis for our interactive zoom-in by year map found in our map page where users can interact with each yearly map to see rat complaints in their areas of interest by year.
 
 ### PLUTO housing data by community district (Kayla_PLUTO(Data)_cleaning)
 
