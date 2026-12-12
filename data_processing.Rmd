@@ -375,12 +375,14 @@ nyc_rat_allmap
 
 The facet_wrapped maps above detail rat sightings by their specific location across New York using latitude and longitude coordinates across all years in our study. This figure serves as the basis for our interactive zoom-in by year map found in our map page where users can interact with each yearly map to see rat complaints in their areas of interest by year.
 
-### PLUTO housing data by community district 
+### PLUTO housing data by community district and modified ZIP code area
 
 
 #### Import the PLUTO tax lots
 
-We keep the uncompressed CSV locally in `data/`. On the first run, R downloads the official ZIP and extracts the CSV if it is missing. On later runs, R uses the existing file. [NYC Department of City Planning, archived PLUTO 24v4](https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/pluto/nyc_pluto_24v4_arc_csv.zip)
+Detective team obtained the archived PLUTO 24v4 dataset from the NYC Department of City Planning. Each observation represents a tax lot, which may contain one or more buildings. Six variables were selected: the tax lot identifier (BBL), borough, community district, ZIP code, number of residential units, and number of buildings.
+
+To ensure reproducibility, the code downloads and extracts the archived dataset on the first run and reuses the local CSV on subsequent runs. We  also standardized the BBL format and checked whether each tax lot identifier was unique.
 
 ```{r pluto_import_24v4, message=FALSE}
 pluto_path = "data/pluto_24v4.csv"
@@ -411,6 +413,13 @@ pluto_lots |>
   summarize(n_lots = n(), n_unique_bbl = n_distinct(bbl))
 ```
 
+#### Defining housing measures
+
+To find out the actual coverage of residential bin implementation in each area, detective team calculated the proportion of residential units located in buildings with 1–9 units.
+
+PLUTO records the total number of residential units across all buildings on a tax lot. For lots containing multiple buildings, the distribution of residential units across individual buildings is unknown. To make lots consistent with 311's site pattern, detectives restricted the calculation of this proportion to single-building lots.
+
+Detectives retained all available building counts when calculating area-wide reporting rates. Detective also calculated the proportion of recorded residential units located on single-building lots (unit_coverage) to assess how much of the housing stock was represented in our small-building measure. Missing building and residential unit counts were tracked separately and excluded from their respective sums.
 
 ```{r message=FALSE, warning=FALSE, pluto_housing_measures}
 pluto_lots = pluto_lots |>
