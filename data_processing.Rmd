@@ -507,7 +507,7 @@ In November 2024, Manhattan Community District 9 recorded 47 rat-sighting report
 
 The team's saved 311 extract has request IDs but omits the incident ZIP. We query the same two NYC311 datasets for two fields, `unique_key` and `incident_zip`, then attach ZIPs to our existing reports by ID. An annual lookup covers the requests for that year. The join below keeps the original study window even when the live API has newer requests. [NYC311 through 2019](https://data.cityofnewyork.us/d/76ig-c548) · [NYC311 from 2020](https://data.cityofnewyork.us/d/erm2-nwe9)
 
-In case we encounter service error from NYC 311 (Everytime we knit, R will access the zip code synchronously), I saved the ZIP code downloaded in Dec 5th for the running basis.
+To reduce repeated API requests and improve reproducibility, we saved the aggregated monthly dataset for modified ZIP code areas. When this file is available, the code reads it directly. If the file is missing, the code retrieves incident ZIP codes from the NYC311 API and rebuilds the dataset. 
 
 ```{r check_saved_zip_map}
 map_path = "data/rat_reports_pluto_modzcta_month.csv"
@@ -597,7 +597,9 @@ tibble(
 )
 ```
 
+Of the 188,206 rat-sighting reports in our study period, 181,298 (96.3%) were assigned to one of the 59 community districts, while 187,132 (99.4%) were matched to one of the 177 modified ZIP code areas. The higher match rate supported our decision to use modified ZIP code areas for the interactive maps.
 
+We used the same PLUTO 24v4 building counts throughout the study period. Accordingly, changes in the number of buildings over time are not captured in our reporting rates.
 
 ### Load the data for the map
 
