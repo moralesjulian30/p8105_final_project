@@ -803,7 +803,9 @@ sensitivity_results |>
   )
 ```
 
-The expanded definition added `r format(sum(sensitivity_areas$extra_units), big.mark = ",", scientific = FALSE, trim = TRUE)` residential units across all `r nrow(sensitivity_areas)` mapped areas. The two definitions ranked the `r sensitivity_results$areas` areas eligible for comparison similarly. The median increase in the small-building share was `r sensitivity_results$median_shift_pp` percentage points (pp). Under both definitions, higher shares were weakly associated with larger declines in reports. The expanded definition adds only units in small buildings, so we used it as a sensitivity check.
+The expanded definition included an additional 334,238 residential units across all 177 mapped areas. Among the 145 eligible areas, the median increase in the small-building housing share was 1.59 percentage points (IQR: 0.51–5.32).
+
+The estimated housing share–period interaction was similar under the primary and expanded definitions, with ratios of count ratios of 0.968 and 0.969, respectively. These findings suggest that the estimated association was relatively insensitive to the alternative housing classification.
 
 #### Rat reports and housing by ZIP area
 

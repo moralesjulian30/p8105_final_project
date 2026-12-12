@@ -70,7 +70,7 @@ As we worked with the data, our questions and approach changed:
 
 **Sightings fell in most neighborhoods, but not in the pattern the rule predicts.** Of the 145 ZIP code areas with enough buildings and reports for a reliable comparison, 112 saw sightings fall and 30 saw them rise. Queens (−29.7%) and Brooklyn (−28.0%), where many homes are in small buildings, had the largest drops. However, Staten Island, where 96% of homes in a typical area are in small buildings, fell only 8.4%, and 4 of its 10 areas went up. The Bronx (−10.4%) and Manhattan (−9.1%), where the rule covered fewer homes, changed less.
 
-**Including additional multi-building lots for PLUTO** To assess whether our findings were sensitive to the exclusion of multi-building lots, we expanded our housing measure to include multi-building lots containing 1–9 residential units in total. This approach allowed us to include an additional 334,238 residential units across the 177 mapped areas.!!!🌟🌟unfinished...!!!!! 
+**Assessing change in observed rat sighting decrease by Poisson GEE and sensitivity analysis after including multi-building lots in PLUTO** To assess whether our findings were sensitive to the exclusion of multi-building lots, we expanded our housing measure to include multi-building lots containing 1–9 residential units in total. This approach allowed us to include an additional 334,238 residential units across the 177 mapped areas.!!!🌟🌟unfinished...!!!!! 
 Both approaches showed a weak inverse association, suggesting that our findings were relatively insensitive to this alternative classification.
 
 ## Discussion
