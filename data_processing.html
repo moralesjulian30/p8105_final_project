@@ -831,17 +831,21 @@ interact with each yearly map to see rat complaints in their areas of
 interest by year.</p>
 </div>
 <div
-id="pluto-housing-data-by-community-district-kayla_plutodata_cleaning"
+id="pluto-housing-data-by-community-district-and-modified-zip-code-area"
 class="section level3">
-<h3>PLUTO housing data by community district
-(Kayla_PLUTO(Data)_cleaning)</h3>
+<h3>PLUTO housing data by community district and modified ZIP code
+area</h3>
 <div id="import-the-pluto-tax-lots" class="section level4">
 <h4>Import the PLUTO tax lots</h4>
-<p>We keep the uncompressed CSV locally in <code>data/</code>. On the
-first run, R downloads the official ZIP and extracts the CSV if it is
-missing. On later runs, R uses the existing file. <a
-href="https://s-media.nyc.gov/agencies/dcp/assets/files/zip/data-tools/bytes/pluto/nyc_pluto_24v4_arc_csv.zip">NYC
-Department of City Planning, archived PLUTO 24v4</a></p>
+<p>Our detective team obtained the archived PLUTO 24v4 dataset from the
+NYC Department of City Planning. Each observation represents a tax lot,
+which may contain one or more buildings. Six variables were selected:
+the tax lot identifier (BBL), borough, community district, ZIP code,
+number of residential units, and number of buildings.</p>
+<p>To ensure reproducibility, the code downloads and extracts the
+archived dataset on the first run and reuses the local CSV on subsequent
+runs. We standardized the BBL format and checked whether each tax lot
+identifier was unique.</p>
 <pre class="r"><code>pluto_path = &quot;data/pluto_24v4.csv&quot;
 
 if (!file.exists(pluto_path)) {
@@ -872,6 +876,23 @@ pluto_lots |&gt;
 ##   n_lots n_unique_bbl
 ##    &lt;int&gt;        &lt;int&gt;
 ## 1 858642       858642</code></pre>
+</div>
+<div id="defining-housing-measures" class="section level4">
+<h4>Defining housing measures</h4>
+<p>To estimate the potential implementation coverage of the Nov 2024
+residential bin rule, our detective team calculated the proportion of
+residential units located in buildings with 1–9 units.</p>
+<p>PLUTO records the total number of residential units across all
+buildings on a tax lot. For lots containing multiple buildings,
+detectives could not determine how these units were distributed across
+individual buildings. We therefore restricted the calculation of this
+proportion to single-building lots.</p>
+<p>We retained all available building counts when calculating area-wide
+reporting rates and the proportion of recorded residential units located
+on single-building lots (<code>unit_coverage</code>) to assess how much
+of the housing stock was represented in our small-building measure.
+Missing building and residential unit counts were tracked separately and
+excluded from their respective sums.</p>
 <pre class="r"><code>pluto_lots = pluto_lots |&gt;
   mutate(
     single_units = case_when(numbldgs == 1 ~ unitsres, TRUE ~ 0L),
@@ -910,14 +931,6 @@ pluto_housing = pluto_lots |&gt;
   filter(community_district %in% district_codes) |&gt;
   group_by(community_district) |&gt;
   summarize_housing()</code></pre>
-<p>In Manhattan Community District 9 (West Harlem), 3,608 (9.16%) of the
-39,397 single-building lots residential units were in 1-9
-residential-units building. The calculation restricted valid sample to
-single-building lots because PLUTO records the total number of
-residential units on each tax lots. For lots with multiple buildings,
-the data do not show how those units are distributed across
-buildings.(Do y’all have better idea on how to merge/counts multiple
-buildings, especially those with some in 1-9 other not in 1-9/)?</p>
 </div>
 <div id="export-one-row-per-community-district-per-month"
 class="section level4">
@@ -964,8 +977,7 @@ district_month |&gt;
 rat-sighting reports. Its 2,614 recorded buildings give an area-wide
 reporting rate of 18.0 per 1,000 buildings that month. Among the 39,397
 residential units on single-building lots, 3,608 (9.16%) were in
-buildings with 1–9 residential units. *vacant units lot (elaborate
-more)</p>
+buildings with 1–9 residential units.</p>
 </div>
 <div id="import-incident-zips-and-the-map-geography"
 class="section level4">
@@ -979,9 +991,11 @@ live API has newer requests. <a
 href="https://data.cityofnewyork.us/d/76ig-c548">NYC311 through 2019</a>
 · <a href="https://data.cityofnewyork.us/d/erm2-nwe9">NYC311 from
 2020</a></p>
-<p>In case we encounter service error from NYC 311 (Everytime we knit, R
-will access the zip code synchronously), I saved the ZIP code downloaded
-in Dec 5th for the running basis.</p>
+<p>To reduce repeated API requests and improve reproducibility, we saved
+the aggregated monthly dataset for modified ZIP code areas. When this
+file is available, the code reads it directly. If the file is missing,
+the code retrieves incident ZIP codes from the NYC311 API and rebuilds
+the dataset.</p>
 <pre class="r"><code>map_path = &quot;data/rat_reports_pluto_modzcta_month.csv&quot;
 rebuild_zip_map = !file.exists(map_path)</code></pre>
 <pre class="r"><code>get_incident_zip = function(year) {
@@ -1071,10 +1085,324 @@ tibble(
 ##   &lt;chr&gt;              &lt;int&gt;            &lt;dbl&gt;                   &lt;int&gt;
 ## 1 Community district  6254           181298                  188206
 ## 2 Modified ZIP area  18762           187132                  188206</code></pre>
+<p>Of the 188,206 rat-sighting reports in our study period, 181,298
+(96.3%) were assigned to one of the 59 community districts, while
+187,132 (99.4%) were matched to one of the 177 modified ZIP code areas.
+The higher match rate supported our decision to use modified ZIP code
+areas for the interactive maps.</p>
+<p>To characterize each area’s potential policy coverage at the time of
+implementation and maintain a consistent reference for pre- and
+post-policy comparisons, our detective team select PLUTO 24v4, which
+provides a snapshot of NYC’s housing stock around the implementation of
+the November 2024 residential bin rule. After merging PLUTO 24v4 with
+monthly 311 reports, our dataset contains repeated area-month
+observations had a fixed building-count denominator for each area. Our
+reporting rates do not account for changes in the number of buildings
+over the study period.</p>
 </div>
 </div>
 <div id="load-the-data-for-the-map" class="section level3">
 <h3>Load the data for the map</h3>
+<div id="coverage-of-residential-units" class="section level4">
+<h4>Coverage of residential units</h4>
+<pre class="r"><code>housing_coverage =
+  map_month |&gt;
+  distinct(modzcta, single_building_units, residential_units) |&gt;
+  summarize(
+    areas = n(),
+    included_units = sum(single_building_units, na.rm = TRUE),
+    total_units = sum(residential_units, na.rm = TRUE)
+  ) |&gt;
+  mutate(
+    pct_included = round(100 * included_units / total_units, 1)
+  )
+
+housing_coverage |&gt;
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="right">areas</th>
+<th align="right">included_units</th>
+<th align="right">total_units</th>
+<th align="right">pct_included</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">177</td>
+<td align="right">2713704</td>
+<td align="right">3663963</td>
+<td align="right">74.1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="sensitivity-analysis-for-multi-building-lots"
+class="section level4">
+<h4>Sensitivity analysis for multi-building lots</h4>
+<p>Detectives’ primary measure uses single-building lots. To assess the
+robustness of the results, detectives conducted an exploratory
+sensitivity analysis that also included multi-building lots with 1–9
+residential units in total. Assuming that all residential units in each
+building are recorded on the same lot, no building on these lots can
+contain more than nine residential units. However, multi-building lots
+with ten or more residential units remained excluded because the
+distribution of units across buildings was uncertain.</p>
+<p>We compared November 2023–October 2024 with December 2024–November
+2025. As on the change map, detectives required at least 100 buildings
+and 20 reports in the earlier period. Differences between the two
+housing measures were summarized using the median and interquartile
+range.</p>
+<p>Finally, detectives fitted separate Poisson generalized estimating
+equation (GEE) models for the primary and expanded housing measures,
+accounting for repeated observations within each MODZCTA. Each model
+included housing share, period, and their interaction, with an
+exchangeable working correlation structure and robust standard errors.
+we compared the interaction estimates and their 95% confidence intervals
+to assess whether the association between housing share and changes in
+rat reports was sensitive to the housing definition. (Four detectives
+learned this method from Applied Regression 2)</p>
+<pre class="r"><code># The cached monthly table can load without creating zip_crosswalk.
+sensitivity_zip =
+  read_csv(
+    &quot;https://raw.githubusercontent.com/nychealth/coronavirus-data/master/Geography-resources/ZCTA-to-MODZCTA.csv&quot;,
+    col_types = cols(.default = col_character())
+  ) |&gt;
+  rename(zipcode = ZCTA, modzcta = MODZCTA) |&gt;
+  filter(modzcta != &quot;99999&quot;)
+
+stopifnot(!anyDuplicated(sensitivity_zip$zipcode))
+
+# Count additional residential units once per area, before joining to reports.
+extra_housing =
+  pluto_lots |&gt;
+  inner_join(sensitivity_zip, by = &quot;zipcode&quot;) |&gt;
+  mutate(
+    extra_units = case_when(
+      numbldgs &gt; 1 &amp; unitsres &gt;= 1 &amp; unitsres &lt;= 9 ~ unitsres,
+      TRUE ~ 0L
+    )
+  ) |&gt;
+  group_by(modzcta) |&gt;
+  summarize(extra_units = sum(extra_units), .groups = &quot;drop&quot;)
+
+# Use the same two 12-month windows as the change map.
+sensitivity_areas =
+  map_month |&gt;
+  mutate(
+    period = case_when(
+      month &gt;= as.Date(&quot;2023-11-01&quot;) &amp; month &lt; as.Date(&quot;2024-11-01&quot;) ~ &quot;before&quot;,
+      month &gt;= as.Date(&quot;2024-12-01&quot;) &amp; month &lt; as.Date(&quot;2025-12-01&quot;) ~ &quot;after&quot;
+    )
+  ) |&gt;
+  filter(!is.na(period)) |&gt;
+  group_by(modzcta, buildings, single_building_units, small_building_units, period) |&gt;
+  summarize(reports = sum(rat_reports), .groups = &quot;drop&quot;) |&gt;
+  pivot_wider(names_from = period, values_from = reports) |&gt;
+  left_join(extra_housing, by = &quot;modzcta&quot;)
+
+stopifnot(!anyDuplicated(sensitivity_areas$modzcta),
+          !anyNA(sensitivity_areas$extra_units))
+
+library(geepack)
+
+sensitivity_data =
+  sensitivity_areas |&gt;
+  filter(
+    buildings &gt;= 100,
+    before &gt;= 20,
+    single_building_units &gt; 0
+  ) |&gt;
+  mutate(
+    primary_share =
+      small_building_units / single_building_units,
+
+    expanded_share =
+      (small_building_units + extra_units) /
+      (single_building_units + extra_units),
+
+    primary_10 = primary_share * 10,
+    expanded_10 = expanded_share * 10
+  )
+
+#Compare residential proportion change
+sensitivity_data |&gt;
+  mutate(
+    shift_pp = 100 * (expanded_share - primary_share)
+  ) |&gt;
+  summarize(
+    areas = n(),
+    median_shift = median(shift_pp),
+    Q1 = quantile(shift_pp, 0.25),
+    Q3 = quantile(shift_pp, 0.75)
+  ) |&gt;
+  knitr::kable(
+    digits = c(0, 2, 2, 2),
+    col.names = c(
+      &quot;Areas&quot;,
+      &quot;Median shift (pp)&quot;,
+      &quot;Q1 (pp)&quot;,
+      &quot;Q3 (pp)&quot;
+    ),
+    caption = &quot;Changes in housing shares under the expanded definition&quot;
+  )</code></pre>
+<table>
+<caption>Changes in housing shares under the expanded
+definition</caption>
+<thead>
+<tr class="header">
+<th align="right">Areas</th>
+<th align="right">Median shift (pp)</th>
+<th align="right">Q1 (pp)</th>
+<th align="right">Q3 (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">145</td>
+<td align="right">1.59</td>
+<td align="right">0.51</td>
+<td align="right">5.32</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code># Reshape data into long format for GEE
+sensitivity_long =
+  sensitivity_data |&gt;
+  pivot_longer(
+    cols = c(before, after),
+    names_to = &quot;period&quot;,
+    values_to = &quot;reports&quot;
+  ) |&gt;
+  mutate(
+    post = as.integer(period == &quot;after&quot;),
+    area_id = as.integer(factor(modzcta))
+  ) |&gt;
+  arrange(area_id, post)
+
+stopifnot(
+  !anyNA(sensitivity_long$reports),
+  !anyNA(sensitivity_long$primary_10),
+  !anyNA(sensitivity_long$expanded_10),
+  all(table(sensitivity_long$area_id) == 2)
+)
+# Primary model
+gee_primary =
+  geeglm(
+    reports ~ primary_10 * post,
+    id = area_id,
+    family = poisson(link = &quot;log&quot;),
+    corstr = &quot;exchangeable&quot;,
+    std.err = &quot;san.se&quot;,
+    data = sensitivity_long
+  )
+
+# Expanded model
+gee_expanded =
+  geeglm(
+    reports ~ expanded_10 * post,
+    id = area_id,
+    family = poisson(link = &quot;log&quot;),
+    corstr = &quot;exchangeable&quot;,
+    std.err = &quot;san.se&quot;,
+    data = sensitivity_long
+  )
+
+# Compare interaction estimates
+# Compare interaction estimates
+
+primary_result =
+  summary(gee_primary)$coefficients[
+    &quot;primary_10:post&quot;, , drop = FALSE
+  ]
+
+expanded_result =
+  summary(gee_expanded)$coefficients[
+    &quot;expanded_10:post&quot;, , drop = FALSE
+  ]
+
+sensitivity_results =
+  bind_rows(
+    Primary = primary_result,
+    Expanded = expanded_result,
+    .id = &quot;Definition&quot;
+  ) |&gt;
+  mutate(
+    Ratio = exp(Estimate),
+    CI = sprintf(
+      &quot;%.3f–%.3f&quot;,
+      exp(Estimate - 1.96 * Std.err),
+      exp(Estimate + 1.96 * Std.err)
+    ),
+    p_value = ifelse(
+      `Pr(&gt;|W|)` &lt; 0.001,
+      &quot;&lt;0.001&quot;,
+      sprintf(&quot;%.3f&quot;, `Pr(&gt;|W|)`)
+    )
+  ) |&gt;
+  select(Definition, Estimate, Ratio, CI, p_value)
+
+sensitivity_results |&gt;
+  knitr::kable(
+    digits = 3,
+    col.names = c(
+      &quot;Housing definition&quot;,
+      &quot;Interaction estimate&quot;,
+      &quot;Ratio of count ratios&quot;,
+      &quot;95% CI&quot;,
+      &quot;P-value&quot;
+    ),
+    caption = &quot;Sensitivity analysis of the housing share–period interaction&quot;
+  )</code></pre>
+<table>
+<caption>Sensitivity analysis of the housing share–period
+interaction</caption>
+<colgroup>
+<col width="17%" />
+<col width="19%" />
+<col width="21%" />
+<col width="22%" />
+<col width="12%" />
+<col width="8%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="left">Housing definition</th>
+<th align="right">Interaction estimate</th>
+<th align="right">Ratio of count ratios</th>
+<th align="left">95% CI</th>
+<th align="left">P-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">primary_10:post</td>
+<td align="left">Primary</td>
+<td align="right">-0.033</td>
+<td align="right">0.968</td>
+<td align="left">0.949–0.986</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">expanded_10:post</td>
+<td align="left">Expanded</td>
+<td align="right">-0.032</td>
+<td align="right">0.969</td>
+<td align="left">0.951–0.987</td>
+<td align="left">&lt;0.001</td>
+</tr>
+</tbody>
+</table>
+<p>The expanded definition added 334,238 residential units across all
+177 mapped areas. The two definitions ranked the areas eligible for
+comparison similarly. The median increase in the small-building share
+was percentage points (pp). Under both definitions, higher shares were
+weakly associated with larger declines in reports. The expanded
+definition adds only units in small buildings, so we used it as a
+sensitivity check.</p>
+</div>
 <div id="rat-reports-and-housing-by-zip-area" class="section level4">
 <h4>Rat reports and housing by ZIP area</h4>
 <p>The Evidence Log saved one row per ZIP area per month, with the
