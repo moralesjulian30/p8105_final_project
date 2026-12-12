@@ -626,7 +626,7 @@ Detectives’ primary measure uses single-building lots. To assess the robustnes
 
 We compared November 2023–October 2024 with December 2024–November 2025. As on the change map, detectives required at least 100 buildings and 20 reports in the earlier period. Differences between the two housing measures were summarized using the median and interquartile range.
 
-Finally, detectives fitted separate Poisson generalized estimating equation (GEE) models for the primary and expanded housing measures, accounting for repeated observations within each MODZCTA. Each model included housing share, period, and their interaction, with an exchangeable working correlation structure and robust standard errors. we compared the interaction estimates and their 95% confidence intervals to assess whether the association between housing share and changes in rat reports was sensitive to the housing definition. (Four detectives learned this method from Applied Regression 2)
+Finally, detectives fitted separate Poisson generalized estimating equation (GEE) models for the primary and expanded housing measures, accounting for repeated observations within each MODZCTA. Each model included housing share, period, and their interaction, with an exchangeable working correlation structure and robust standard errors. we compared the interaction estimates and their 95% confidence intervals to assess whether the association between housing share and changes in rat reports was sensitive to the housing definition. (One detective recalled that she learned this method from Applied Regression 2)
 
 ```{r pluto_multi_lot_sensitivity, message=FALSE}
 # The cached monthly table can load without creating zip_crosswalk.
