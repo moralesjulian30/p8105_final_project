@@ -599,7 +599,7 @@ tibble(
 
 Of the 188,206 rat-sighting reports in our study period, 181,298 (96.3%) were assigned to one of the 59 community districts, while 187,132 (99.4%) were matched to one of the 177 modified ZIP code areas. The higher match rate supported our decision to use modified ZIP code areas for the interactive maps.
 
-We used the same PLUTO 24v4 building counts throughout the study period. Accordingly, changes in the number of buildings over time are not captured in our reporting rates.
+We used the same PLUTO 24v4 building counts throughout the study period. Accordingly, changes in the number of buildings over time are not captured in our reporting rates.🌟
 
 ### Load the data for the map
 
