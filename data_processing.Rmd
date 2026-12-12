@@ -375,7 +375,7 @@ nyc_rat_allmap
 
 The facet_wrapped maps above detail rat sightings by their specific location across New York using latitude and longitude coordinates across all years in our study. This figure serves as the basis for our interactive zoom-in by year map found in our map page where users can interact with each yearly map to see rat complaints in their areas of interest by year.
 
-### PLUTO housing data by community district (Kayla_PLUTO(Data)_cleaning)
+### PLUTO housing data by community district 
 
 
 #### Import the PLUTO tax lots
@@ -453,7 +453,7 @@ pluto_housing = pluto_lots |>
   summarize_housing()
 ```
 
-In Manhattan Community District 9 (West Harlem), 3,608 (9.16%) of the 39,397 single-building lots residential units were in 1-9 residential-units building. The calculation restricted valid sample to single-building lots because PLUTO records the total number of residential units on each tax lots. For lots with multiple buildings, the data do not show how those units are distributed across buildings.(Do y'all have better idea on how to merge/counts multiple buildings, especially those with some in 1-9 other not in 1-9/)?
+In Manhattan Community District 9 (West Harlem), 3,608 (9.16%) of the 39,397 single-building lots residential units were in 1-9 residential-units building. The calculation restricted valid sample to single-building lots because PLUTO records the total number of residential units on each tax lots. For lots with multiple buildings, the data do not show how those units are distributed across buildings.
 
 
 #### Export one row per community district per month
