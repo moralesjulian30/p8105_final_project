@@ -500,8 +500,8 @@ district_month |>
          small_unit_share, reports_per_1000_buildings)
 ```
 
-In November 2024, Manhattan Community District 9 recorded 47 rat-sighting reports. Its 2,614 recorded buildings give an area-wide reporting rate of 18.0 per 1,000 buildings that month. Among the 39,397 residential units on single-building lots, 3,608 (9.16%) were in buildings with 1–9 residential units.
-*vacant units lot (elaborate more)
+In November 2024, Manhattan Community District 9 recorded 47 rat-sighting reports. Its 2,614 recorded buildings give an area-wide reporting rate of 18.0 per 1,000 buildings that month. Among the 39,397 residential units on single-building lots, 3,608 (9.16%) were in buildings with 1–9 residential units. 
+
 
 #### Import incident ZIPs and the map geography
 
