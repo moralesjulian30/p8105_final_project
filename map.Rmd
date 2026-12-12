@@ -34,13 +34,8 @@ These maps show where New Yorkers reported rats to 311, and whether reports chan
 
 We map NYC's 177 modified ZIP code areas, the geography NYC Health uses to report neighborhood data. The rat reports and building counts come from the files built on the [Evidence Log](data_processing.html) page. Hover over an area to see its value, or click it for details.
 
-## Load the data
-
-### Rat reports and housing by ZIP area
-
-The Evidence Log saved one row per ZIP area per month, with the number of 311 rat sightings and PLUTO building counts.
-
-```{r load_rat_data}
+```{r load_map_data, include = FALSE}
+# Loads the files prepared on the Evidence Log page (each page knits separately).
 rat_zip_month =
   read_csv(
     "data/rat_reports_pluto_modzcta_month.csv",
@@ -51,36 +46,27 @@ rat_zip_month =
     )
   )
 
-# Housing measures are the same in every month, so keep one row per area.
 zip_housing =
   rat_zip_month |>
   distinct(modzcta, buildings, residential_units, small_unit_share)
-```
-
-### Map boundaries
-
-The ZIP area outlines come from [NYC Health's GitHub repository](https://github.com/nychealth/coronavirus-data/tree/master/Geography-resources), the same source as the ZIP crosswalk used on the Evidence Log. The file is downloaded once and saved in `data/`.
-
-```{r load_boundaries}
-modzcta_path = "data/modzcta_boundaries.geojson"
-
-if (!file.exists(modzcta_path)) {
-  download.file(
-    paste0(
-      "https://raw.githubusercontent.com/nychealth/coronavirus-data/master/",
-      "Geography-resources/MODZCTA_2010_WGS1984.geo.json"
-    ),
-    modzcta_path,
-    mode = "wb"
-  )
-}
 
 modzcta_shapes =
-  st_read(modzcta_path, quiet = TRUE) |>
+  st_read("data/modzcta_boundaries.geojson", quiet = TRUE) |>
   rename(modzcta = MODZCTA, zip_codes = label) |>
   mutate(modzcta = as.character(modzcta)) |>
   filter(modzcta != "99999") |>
   select(modzcta, zip_codes)
+
+nyc_rodent =
+  read_csv("data/rodent_311.csv", col_types = cols(.default = "c")) |>
+  janitor::clean_names() |>
+  distinct(unique_key, .keep_all = TRUE) |>
+  mutate(
+    created_date = as.Date(created_date),
+    year = lubridate::year(created_date),
+    month = lubridate::floor_date(created_date, "month")
+  ) |>
+  filter(month < as.Date("2026-11-01"))
 ```
 
 ## Compare the year before and the year after
