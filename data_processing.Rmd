@@ -380,9 +380,9 @@ The facet_wrapped maps above detail rat sightings by their specific location acr
 
 #### Import the PLUTO tax lots
 
-Detective team obtained the archived PLUTO 24v4 dataset from the NYC Department of City Planning. Each observation represents a tax lot, which may contain one or more buildings. Six variables were selected: the tax lot identifier (BBL), borough, community district, ZIP code, number of residential units, and number of buildings.
+Our detective team obtained the archived PLUTO 24v4 dataset from the NYC Department of City Planning. Each observation represents a tax lot, which may contain one or more buildings. Six variables were selected: the tax lot identifier (BBL), borough, community district, ZIP code, number of residential units, and number of buildings.
 
-To ensure reproducibility, the code downloads and extracts the archived dataset on the first run and reuses the local CSV on subsequent runs. We  also standardized the BBL format and checked whether each tax lot identifier was unique.
+To ensure reproducibility, the code downloads and extracts the archived dataset on the first run and reuses the local CSV on subsequent runs. We standardized the BBL format and checked whether each tax lot identifier was unique.
 
 ```{r pluto_import_24v4, message=FALSE}
 pluto_path = "data/pluto_24v4.csv"
@@ -415,11 +415,11 @@ pluto_lots |>
 
 #### Defining housing measures
 
-To find out the actual coverage of residential bin implementation in each area, detective team calculated the proportion of residential units located in buildings with 1–9 units.
+To estimate the potential implementation coverage of the Nov 2024 residential bin rule, our detective team calculated the proportion of residential units located in buildings with 1–9 units.
 
-PLUTO records the total number of residential units across all buildings on a tax lot. For lots containing multiple buildings, the distribution of residential units across individual buildings is unknown. To make lots consistent with 311's site pattern, detectives restricted the calculation of this proportion to single-building lots.
+PLUTO records the total number of residential units across all buildings on a tax lot. For lots containing multiple buildings, detectives could not determine how these units were distributed across individual buildings. We therefore restricted the calculation of this proportion to single-building lots.
 
-Detectives retained all available building counts when calculating area-wide reporting rates. Detective also calculated the proportion of recorded residential units located on single-building lots (unit_coverage) to assess how much of the housing stock was represented in our small-building measure. Missing building and residential unit counts were tracked separately and excluded from their respective sums.
+We retained all available building counts when calculating area-wide reporting rates and the proportion of recorded residential units located on single-building lots (`unit_coverage`) to assess how much of the housing stock was represented in our small-building measure. Missing building and residential unit counts were tracked separately and excluded from their respective sums.
 
 ```{r message=FALSE, warning=FALSE, pluto_housing_measures}
 pluto_lots = pluto_lots |>
@@ -461,8 +461,6 @@ pluto_housing = pluto_lots |>
   group_by(community_district) |>
   summarize_housing()
 ```
-
-In Manhattan Community District 9 (West Harlem), 3,608 (9.16%) of the 39,397 single-building lots residential units were in 1-9 residential-units building. The calculation restricted valid sample to single-building lots because PLUTO records the total number of residential units on each tax lots. For lots with multiple buildings, the data do not show how those units are distributed across buildings.
 
 
 #### Export one row per community district per month
@@ -599,9 +597,28 @@ tibble(
 
 Of the 188,206 rat-sighting reports in our study period, 181,298 (96.3%) were assigned to one of the 59 community districts, while 187,132 (99.4%) were matched to one of the 177 modified ZIP code areas. The higher match rate supported our decision to use modified ZIP code areas for the interactive maps.
 
-We used the same PLUTO 24v4 building counts throughout the study period. Accordingly, changes in the number of buildings over time are not captured in our reporting rates.🌟
+PLUTO 24v4 provides a snapshot of NYC’s housing stock in 2024. After merging cross-sectional PLUTO dataset with the longitudinal, monthly 311 reports, repeated area-month observations had a fixed building-count denominator for each area. Consequently, our reporting rates do not account for changes in the number of buildings over the study period.
 
 ### Load the data for the map
+
+#### Coverage of residential units
+
+```{r pluto_unit_coverage}
+housing_coverage =
+  map_month |>
+  distinct(modzcta, single_building_units, residential_units) |>
+  summarize(
+    areas = n(),
+    included_units = sum(single_building_units, na.rm = TRUE),
+    total_units = sum(residential_units, na.rm = TRUE)
+  ) |>
+  mutate(
+    pct_included = round(100 * included_units / total_units, 1)
+  )
+
+housing_coverage |>
+  knitr::kable()
+```
 
 #### Rat reports and housing by ZIP area
 
